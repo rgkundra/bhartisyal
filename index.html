@@ -281,6 +281,18 @@
     .gallery figure:nth-child(even){transform:rotate(1.5deg)}
   }
 
+  .gallery figcaption{
+    margin-top:10px;font-family:'Dancing Script',cursive;font-size:1.35rem;color:var(--ink);
+    text-align:center;line-height:1.3;
+  }
+
+  /* YouTube video: har screen par 16:9 */
+  .video-frame{
+    position:relative;max-width:760px;margin:36px auto 0;aspect-ratio:16/9;
+    border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:var(--shadow);background:#000;
+  }
+  .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
   /* Videos */
   .videos{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;margin-top:30px}
   .videos video{width:300px;border-radius:18px;box-shadow:var(--shadow);background:#000}
@@ -455,14 +467,24 @@
 <section class="alt" aria-labelledby="h-yaadein">
   <div class="reveal">
     <h2 id="h-yaadein">Yaadein</h2>
-    <!-- Photos: assets/images/yaadein-01.jpg se yaadein-06.jpg tak rakhein. Alt text apni taraf se likhein. -->
+    <!-- Photos: assets/images/yaadein-01.jpg se yaadein-06.jpg tak rakhein. Har photo ka title figcaption mein aur alt mein badal sakte hain. -->
     <div class="gallery wrap">
-      <figure><img src="assets/images/yaadein-01.jpg" alt="Yaadein photo 1" loading="lazy"></figure>
-      <figure><img src="assets/images/yaadein-02.jpg" alt="Yaadein photo 2" loading="lazy"></figure>
-      <figure><img src="assets/images/yaadein-03.jpg" alt="Yaadein photo 3" loading="lazy"></figure>
-      <figure><img src="assets/images/yaadein-04.jpg" alt="Yaadein photo 4" loading="lazy"></figure>
-      <figure><img src="assets/images/yaadein-05.jpg" alt="Yaadein photo 5" loading="lazy"></figure>
-      <figure><img src="assets/images/yaadein-06.jpg" alt="Yaadein photo 6" loading="lazy"></figure>
+      <figure><img src="assets/images/yaadein-01.jpg" alt="Pehli Mulaqat" loading="lazy"><figcaption>Pehli Mulaqat</figcaption></figure>
+      <figure><img src="assets/images/yaadein-02.jpg" alt="Wo Pyaari Si Muskaan" loading="lazy"><figcaption>Wo Pyaari Si Muskaan</figcaption></figure>
+      <figure><img src="assets/images/yaadein-03.jpg" alt="Saath Bitaye Pal" loading="lazy"><figcaption>Saath Bitaye Pal</figcaption></figure>
+      <figure><img src="assets/images/yaadein-04.jpg" alt="Ek Yaadgaar Din" loading="lazy"><figcaption>Ek Yaadgaar Din</figcaption></figure>
+      <figure><img src="assets/images/yaadein-05.jpg" alt="Hamari Hasi" loading="lazy"><figcaption>Hamari Hasi</figcaption></figure>
+      <figure><img src="assets/images/yaadein-06.jpg" alt="Hamesha Saath" loading="lazy"><figcaption>Hamesha Saath</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-video">
+  <div class="reveal">
+    <h2 id="h-video">Hamari Video</h2>
+    <p>Kuch yaadein tasveeron se zyada, chalti hui palon mein basti hain.</p>
+    <div class="video-frame">
+      <iframe src="https://www.youtube.com/embed/fqcTAt8o8WA?si=tqSV5DgcpERrk3Ad" title="Hamari Video – YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
   </div>
 </section>
