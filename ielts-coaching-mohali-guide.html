@@ -25,7 +25,7 @@
   "datePublished": "2026-12-10",
   "dateModified": "2026-12-10",
   "inLanguage": "en-IN",
-  "author": {"@type": "Person", "name": "Bharti Syal"},
+  "author": {"@type": "Person", "name": "Bharti Syal", "jobTitle": "IELTS Trainer", "url": "https://rgkundra.github.io/bhartisyal/"},
   "publisher": {"@type": "Organization", "name": "Bharti Syal IELTS Training Mohali"},
   "mainEntityOfPage": "https://rgkundra.github.io/bhartisyal/ielts-coaching-mohali-guide.html",
   "about": ["IELTS coaching Mohali", "IELTS preparation", "IELTS exam fee 2026"]
@@ -56,9 +56,23 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.75 system-ui,
 a{color:var(--accent)}
 a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
 .wrap{width:min(820px,calc(100% - 40px));margin:auto}
-nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;flex-wrap:wrap}
-nav a{text-decoration:none;font-weight:650}
-.brand{font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.topnav{position:sticky;top:0;z-index:50;background:rgba(255,250,248,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topnav-inner{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topnav-brand{font-weight:800;font-size:1.2rem;color:var(--accent);text-decoration:none;letter-spacing:-.02em}
+.topnav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.topnav-links a{display:block;padding:8px 13px;border-radius:30px;text-decoration:none;font-size:.92rem;font-weight:600;color:var(--ink)}
+.topnav-links a:hover,.topnav-links a[aria-current]{background:var(--pink);color:var(--accent)}
+.topnav-links a.nav-cta{background:var(--accent);color:#fff}
+.topnav-toggle{display:none;background:none;border:1px solid var(--line);border-radius:10px;width:44px;height:40px;cursor:pointer;color:var(--accent);font-size:1.3rem}
+@media(max-width:760px){
+  .topnav-toggle{display:block}
+  .topnav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:10px 16px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+  .topnav-links.open{display:flex}
+  .topnav-links a{padding:12px 16px;border-radius:12px}
+}
+.author{display:flex;gap:18px;align-items:flex-start;background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin:40px 0}
+.author .avatar{flex:0 0 64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f7e2e9,#e9b9c9);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);font-size:1.4rem}
+.author h2{margin:0 0 6px;font-size:1.3rem}
 .hero{padding:56px 0 40px;background:linear-gradient(130deg,#f7e2e9,#fff1df);border-bottom:1px solid var(--line)}
 .eyebrow{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:750;color:var(--accent)}
 h1,h2,h3{line-height:1.2;letter-spacing:-.03em}
@@ -84,10 +98,18 @@ footer p{margin:4px 0}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<nav class="wrap" aria-label="Main navigation">
-  <a class="brand" href="https://rgkundra.github.io/bhartisyal/">Bharti Syal IELTS Training</a>
-  <a href="https://rgkundra.github.io/bhartisyal/">Home</a>
-  <a href="#faq">FAQs</a>
+<nav class="topnav" aria-label="Main navigation">
+  <div class="topnav-inner">
+    <a class="topnav-brand" href="./">Bharti Syal</a>
+    <button class="topnav-toggle" type="button" aria-expanded="false" aria-controls="topnav-links" aria-label="Menu kholein">&#9776;</button>
+    <ul class="topnav-links" id="topnav-links">
+      <li><a href="./">Home</a></li>
+      <li><a href="./#kahani">Kahani</a></li>
+      <li><a href="./#ielts-coaching">IELTS Coaching</a></li>
+      <li><a href="blog.html" aria-current="page">Blog</a></li>
+      <li><a class="nav-cta" href="./#ielts-coaching">Free Demo Class</a></li>
+    </ul>
+  </div>
 </nav>
 
 <header class="hero">
@@ -95,7 +117,7 @@ footer p{margin:4px 0}
     <span class="eyebrow">IELTS Guide · Mohali · Chandigarh · Punjab</span>
     <h1>IELTS Coaching in Mohali: 2026 Guide to Fees, Format and Preparation</h1>
     <p>Everything a student in Mohali, Chandigarh or anywhere in Punjab should know before starting IELTS preparation: what the test costs, how it is structured, how scoring works, where to take it, and how to choose IELTS classes in Mohali.</p>
-    <p class="meta">By Bharti Syal · Published 10 December 2026 · Facts checked 10 December 2026</p>
+    <p class="meta">By <a href="./#ielts-coaching">Bharti Syal</a>, IELTS trainer, Phase 7, Sector 61, Mohali · Published 10 December 2026 · Facts checked 10 December 2026</p>
   </div>
 </header>
 
@@ -186,6 +208,17 @@ footer p{margin:4px 0}
 <p><a class="btn" href="https://rgkundra.github.io/bhartisyal/">Book a free IELTS demo class</a></p>
 <p>More IELTS resources: <a href="https://rgkundra.github.io/bhartisyal/bec.html">IELTS coaching in Mohali</a> · <a href="https://rgkundra.github.io/bhartisyal/seo-keywords.html">IELTS, PTE and spoken English study resources</a></p>
 
+<aside class="author" aria-labelledby="about-bharti">
+  <div class="avatar" aria-hidden="true">BS</div>
+  <div>
+    <h2 id="about-bharti">About Bharti Syal</h2>
+    <p>Bharti Syal is an IELTS trainer in Phase 7, Sector 61, Mohali. She coaches students from Mohali, Chandigarh and across Punjab in all four IELTS modules: Listening, Reading, Writing and Speaking. Her classes include spoken English practice, written feedback on Task 1 and Task 2, and mock tests in real exam conditions.</p>
+    <p><a class="btn" href="./#ielts-coaching">Book a free demo class with Bharti Syal</a></p>
+  </div>
+</aside>
+
+<p>Read next: <a href="bharti-syal-ielts-coaching-mohali.html">Bharti Syal IELTS Coaching in Mohali</a> · <a href="ielts-writing-task-2-essay-structure.html">IELTS Writing Task 2 Essay Structure: A Simple 4-Paragraph Plan</a> · <a href="blog.html">All IELTS blog posts</a></p>
+
 <section id="faq">
 <h2>Frequently asked questions</h2>
 <details><summary>What is the IELTS exam fee in India in 2026?</summary><p>IDP India's fee for IELTS Academic and General Training is ₹19,000 from 1 April 2026, for both computer and paper tests. Check the official IDP India website before booking, because fees can change.</p></details>
@@ -211,5 +244,15 @@ footer p{margin:4px 0}
     <p>© 2026 Bharti Syal. All rights reserved.</p>
   </div>
 </footer>
+<script>
+  (function(){
+    var btn=document.querySelector('.topnav-toggle'),menu=document.getElementById('topnav-links');
+    btn.addEventListener('click',function(){
+      var open=menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded',open);
+      btn.innerHTML=open?'&#10005;':'&#9776;';
+    });
+  })();
+</script>
 </body>
 </html>
