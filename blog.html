@@ -40,6 +40,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .posts{max-width:900px;margin:48px auto;padding:0 24px;display:grid;gap:24px}
 .post{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(180,90,115,.1);transition:transform .3s}
 .post:hover{transform:translateY(-4px)}
+.post:has(.thumb){display:flex;gap:22px;align-items:flex-start}
+.thumb{flex:0 0 120px;width:120px;height:120px;border-radius:16px;object-fit:cover;background:var(--rose-soft)}
+@media(max-width:560px){.post:has(.thumb){flex-direction:column}}
 .post time{font-size:.85rem;color:var(--gold);font-weight:500}
 .post h2{font-size:1.35rem;line-height:1.35;margin:6px 0 10px}
 .post h2 a{color:var(--ink);text-decoration:none}
@@ -71,6 +74,15 @@ footer{text-align:center;padding:36px 24px;background:#3d2630;color:#f0dfe3;font
 
 <main class="posts">
   <!-- Naya blog: neeche wala <article> copy karke SABSE UPAR paste karein, phir date, title, link aur summary badlein -->
+  <article class="post">
+    <img class="thumb" src="assets/images/hero.webp" alt="Bharti Syal, IELTS trainer in Mohali" loading="lazy" width="120" height="120">
+    <div>
+    <time datetime="2026-12-10">10 December 2026</time>
+    <h2><a href="bharti-syal-ielts-preparation-tips.html">IELTS Preparation Tips by Bharti Syal: 10 Ways to Improve Your Band Score</a></h2>
+    <p>Bharti Syal, IELTS trainer in Mohali, shares her 10 IELTS preparation tips for Listening, Reading, Writing and Speaking.</p>
+    <a class="read" href="bharti-syal-ielts-preparation-tips.html">Poora padhein →</a>
+    </div>
+  </article>
   <article class="post">
     <time datetime="2026-12-10">10 December 2026</time>
     <h2><a href="bharti-syal-ielts-coaching-mohali.html">Bharti Syal IELTS Coaching in Mohali: What Students Learn in Her Classes</a></h2>
