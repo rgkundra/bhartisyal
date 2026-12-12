@@ -14,49 +14,75 @@
 <meta property="og:locale" content="en_IN">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--rose:#d9778f;--rose-soft:#f7d3dc;--blush:#fdeef2;--cream:#fffaf5;--gold:#c9994a;--ink:#4a3239;--muted:#7d6169;--line:#f0dfe3}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Poppins',sans-serif;color:var(--ink);background:var(--cream);line-height:1.75}
-a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
-.topnav{position:sticky;top:0;z-index:50;background:rgba(255,250,245,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(180,90,115,.08)}
-.topnav-inner{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.topnav-brand{font-family:'Dancing Script',cursive;font-size:1.75rem;color:var(--rose);text-decoration:none;line-height:1}
-.topnav-links{display:flex;align-items:center;gap:6px;list-style:none}
-.topnav-links a{display:block;padding:8px 14px;border-radius:30px;text-decoration:none;font-size:.92rem;font-weight:500;color:var(--ink)}
-.topnav-links a:hover,.topnav-links a[aria-current]{background:var(--blush);color:var(--rose)}
-.topnav-links a.nav-cta{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff}
-.topnav-toggle{display:none;background:none;border:1px solid var(--rose-soft);border-radius:10px;width:44px;height:40px;cursor:pointer;color:var(--rose);font-size:1.3rem}
-@media (max-width:760px){
-  .topnav-toggle{display:block}
-  .topnav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:10px 16px 16px;background:var(--cream);border-bottom:1px solid var(--line)}
-  .topnav-links.open{display:flex}
-  .topnav-links a{padding:12px 16px;border-radius:12px}
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#342334;--wine:#993955;--muted:#675a62;--line:#eadddf}
+body{font:16px/1.6 'DM Sans',Arial,sans-serif;background:#fffcf9;color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit;background:none;border:none}button{cursor:pointer}
+:focus-visible{outline:3px solid #b36032;outline-offset:4px}
+main,.topnav-inner{width:min(1140px,91%);margin:auto}
+nav{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:3}
+.topnav-inner,.topnav-links,.tools,.filters,label,.meta{display:flex;align-items:center}
+.topnav-inner,.tools{justify-content:space-between}
+.topnav-inner{min-height:78px}.topnav-brand{font:700 33px 'Dancing Script',Georgia,serif;color:var(--wine)}
+.topnav-links{gap:34px;list-style:none;font-size:15px;font-weight:600}
+.topnav-toggle{display:none}
+[aria-current],.topnav-links a:hover{color:var(--wine);text-decoration:underline;text-underline-offset:7px}
+.nav-cta,.feature .go,#reset{display:inline-flex;align-items:center;gap:16px;border-radius:30px;padding:11px 22px;color:white;background:var(--wine);font-weight:600;font-size:15px}
+.topnav-links .nav-cta:hover,.feature:hover .go,#reset:hover{background:#74233d;color:white;text-decoration:none}
+header{text-align:center;padding:36px 0 32px}
+h1,h2{font:400 1em/1.16 'DM Serif Display',Georgia,serif;letter-spacing:-.025em}
+h1{font-size:clamp(44px,5vw,68px)}em{color:var(--wine);font-family:Georgia,serif}
+p{color:var(--muted)}header p{margin-top:8px;font-size:17px}
+article{position:relative;border-radius:22px;transition:box-shadow .2s,transform .2s}
+article:hover{box-shadow:0 10px 28px #5022350e;transform:translateY(-2px)}
+h2 a:after{content:"";position:absolute;inset:0;border-radius:22px}
+.feature{display:grid;grid-template-columns:44% 1fr;background:#fbebe8;overflow:hidden}
+.cover{display:grid;place-items:center;background:linear-gradient(130deg,#fbe6de,#f6d4ce)}
+.art{width:100%;max-width:510px;display:block}
+.feature .copy{padding:clamp(28px,3.4vw,52px);align-self:center}
+.meta{gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.meta b{text-transform:uppercase;font-size:11px;letter-spacing:.14em;color:var(--wine)}
+.meta time{border-left:1px solid #c9afb5;padding-left:14px}
+h2{margin:13px 0 12px;font-size:clamp(32px,3.1vw,43px)}
+.feature .go{margin-top:22px}
+.go span{font:20px/1 Arial}
+.tools{margin:36px 0 26px;gap:18px;flex-wrap:wrap}
+.filters{gap:8px;flex-wrap:wrap}
+.filters button,label{padding:9px 18px;border:1px solid var(--line);background:white;border-radius:30px;font-size:14px;font-weight:600}
+.filters button:hover{border-color:var(--wine)}
+.filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+label{gap:10px;color:var(--muted);font-weight:400}input{min-width:0;width:190px}input:focus{outline:none}label:focus-within{border-color:var(--wine)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid .feature{grid-column:1/-1}
+.card{background:white;padding:28px;border:1px solid var(--line);display:flex;gap:20px}
+.card h2{font-size:26px;line-height:1.22}
+.card p{font-size:15px}
+.card .copy{display:flex;flex-direction:column;align-items:flex-start}
+.card .go{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:8px;color:var(--wine);font-size:14px;font-weight:700}
+.symbol{flex:none;width:50px;height:50px;display:grid;place-items:center;border-radius:16px;background:#fbe5e8;color:#963c54}
+[data-group=Preparation] .symbol{background:#deeee7;color:#226052}
+[data-group=Writing] .symbol{background:#eee7fc;color:#6c4b93}
+[data-group=Coaching] .symbol{background:#fbebd3;color:#8b5219}
+.symbol svg{width:26px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;margin-top:60px;padding:30px 5%;font-size:14px}
+.sr{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+.empty{padding:18px 0}
+[hidden]{display:none!important}
+@media(max-width:970px){.card{display:block;padding:22px}.symbol{margin-bottom:14px}.topnav-links{gap:18px}.tools label{flex:1}input{flex:1;width:130px}}
+@media(max-width:780px){
+.topnav-inner{min-height:66px}.topnav-toggle{display:block;font-size:24px;padding:6px}.topnav-links{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;padding:22px;box-shadow:0 14px 20px #44223315}.topnav-links.open{display:flex;flex-direction:column}
+.feature,.grid{grid-template-columns:1fr}.cover{height:206px}.art{height:100%;max-height:206px}.feature .copy{padding:24px}.feature h2{font-size:30px}
+header{padding:26px 0}header p{font-size:15px}
+.tools{margin:24px 0 18px;gap:12px;flex-direction:column;align-items:stretch}
+.filters button{font-size:13px;padding:7px 12px}.filters{gap:6px}
+.card h2{font-size:24px}.card p,.feature p{font-size:15px}.meta{gap:9px}.meta time{padding-left:9px}
 }
-.hero{padding:64px 24px 48px;text-align:center;background:linear-gradient(160deg,#fffaf5,#fbe3ea)}
-.hero h1{font-family:'Dancing Script',cursive;color:var(--rose);font-size:clamp(2.8rem,8vw,4.4rem);line-height:1.1}
-.hero p{max-width:620px;margin:12px auto 0;color:var(--muted)}
-.posts{max-width:900px;margin:48px auto;padding:0 24px;display:grid;gap:24px}
-.post{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(180,90,115,.1);transition:transform .3s}
-.post:hover{transform:translateY(-4px)}
-.post:has(.thumb){display:flex;gap:22px;align-items:flex-start}
-.thumb{flex:0 0 120px;width:120px;height:120px;border-radius:16px;object-fit:cover;background:var(--rose-soft)}
-@media(max-width:560px){.post:has(.thumb){flex-direction:column}}
-.post time{font-size:.85rem;color:var(--gold);font-weight:500}
-.post h2{font-size:1.35rem;line-height:1.35;margin:6px 0 10px}
-.post h2 a{color:var(--ink);text-decoration:none}
-.post h2 a:hover{color:var(--rose)}
-.post p{color:var(--muted);font-size:.97rem}
-.read{display:inline-block;margin-top:14px;color:var(--rose);font-weight:600;text-decoration:none}
-footer{text-align:center;padding:36px 24px;background:#3d2630;color:#f0dfe3;font-size:.9rem;margin-top:60px}
-</style>
-</head>
-<body>
-<nav class="topnav" aria-label="Main navigation">
+@media(prefers-reduced-motion:reduce){article:hover{transform:none}article{transition:none}}
+</style></head><body><nav class="topnav" aria-label="Main navigation">
   <div class="topnav-inner">
     <a class="topnav-brand" href="./">Bharti Syal</a>
-    <button class="topnav-toggle" type="button" aria-expanded="false" aria-controls="topnav-links" aria-label="Menu kholein">&#9776;</button>
+    <button class="topnav-toggle" type="button" aria-expanded="false" aria-controls="topnav-links" aria-label="Toggle navigation">&#9776;</button>
     <ul class="topnav-links" id="topnav-links">
       <li><a href="./">Home</a></li>
       <li><a href="./#kahani">Kahani</a></li>
@@ -65,63 +91,30 @@ footer{text-align:center;padding:36px 24px;background:#3d2630;color:#f0dfe3;font
       <li><a class="nav-cta" href="./#ielts-coaching">Free Demo Class</a></li>
     </ul>
   </div>
-</nav>
-
-<header class="hero">
-  <h1>IELTS Blog</h1>
-  <p>IELTS tips, exam updates and study plans for students in Mohali, Chandigarh and Punjab, by Bharti Syal.</p>
-</header>
-
-<main class="posts">
-  <!-- Naya blog: neeche wala <article> copy karke SABSE UPAR paste karein, phir date, title, link aur summary badlein -->
-  <article class="post">
-    <img class="thumb" src="assets/images/hero.webp" alt="Bharti Syal" width="120" height="120">
-    <div>
-    <time datetime="2026-12-12">12 December 2026</time>
-    <h2><a href="ielts-coaching-mohali-demo-class.html">IELTS Coaching in Mohali: What to Ask in a Demo Class</a></h2>
-    <p>Comparing IELTS coaching in Phase 7, Sector 61, Mohali? Try a speaking cue card and an essay rewrite, and check fees and feedback before joining.</p>
-    <a class="read" href="ielts-coaching-mohali-demo-class.html">Read the guide →</a>
-    </div>
-  </article>
-  <article class="post">
-    <img class="thumb" src="assets/images/yaadein-01.jpg" alt="Bharti Syal aur Mangat" loading="lazy" width="120" height="120">
-    <div>
-    <time datetime="2026-12-10">10 December 2026</time>
-    <h2><a href="bharti-syal-mangat-love-story.html">Bharti Syal aur Mangat ki Prem Kahani</a></h2>
-    <p>17 January 2020 ki ek English class se shuru hui kahani: pehli mulaqat, saath bitaye saal, yaadein aur phir milne ki ummeed.</p>
-    <a class="read" href="bharti-syal-mangat-love-story.html">Poora padhein →</a>
-    </div>
-  </article>
-  <article class="post">
-    <img class="thumb" src="assets/images/hero.webp" alt="Bharti Syal, IELTS trainer in Mohali" loading="lazy" width="120" height="120">
-    <div>
-    <time datetime="2026-12-10">26 November 2026</time>
-    <h2><a href="bharti-syal-ielts-preparation-tips.html">IELTS Preparation Tips by Bharti Syal: 10 Ways to Improve Your Band Score</a></h2>
-    <p>Bharti Syal, IELTS trainer in Mohali, shares her 10 IELTS preparation tips for Listening, Reading, Writing and Speaking.</p>
-    <a class="read" href="bharti-syal-ielts-preparation-tips.html">Poora padhein →</a>
-    </div>
-  </article>
-  <article class="post">
-    <time datetime="2026-12-10">02 September 2026</time>
-    <h2><a href="bharti-syal-ielts-coaching-mohali.html">Bharti Syal IELTS Coaching in Mohali: What Students Learn in Her Classes</a></h2>
-    <p>Who Bharti Syal is, how her IELTS classes in Phase 7, Sector 61, Mohali cover all four modules, and how to book a free demo class.</p>
-    <a class="read" href="bharti-syal-ielts-coaching-mohali.html">Poora padhein →</a>
-  </article>
-  <article class="post">
-    <time datetime="2026-12-10">24 July  2025</time>
-    <h2><a href="ielts-writing-task-2-essay-structure.html">IELTS Writing Task 2 Essay Structure: A Simple 4-Paragraph Plan</a></h2>
-    <p>The essay structure Bharti Syal teaches in Mohali: 4 paragraphs, 5 essay types, how examiners mark you, a sample essay and a 40-minute plan.</p>
-    <a class="read" href="ielts-writing-task-2-essay-structure.html">Poora padhein →</a>
-  </article>
-  <article class="post">
-    <time datetime="2026-12-10">10 May 2024</time>
-    <h2><a href="ielts-coaching-mohali-guide.html">IELTS Coaching in Mohali: 2026 Guide to Fees, Format and Preparation</a></h2>
-    <p>IELTS exam fee in 2026, test format, band scores, Chandigarh test centres, how to choose IELTS classes in Mohali and a 6-week study plan.</p>
-    <a class="read" href="ielts-coaching-mohali-guide.html">Poora padhein →</a>
-  </article>
-</main>
-
-<footer>© 2026 Bharti Syal · IELTS Coaching, Phase 7, Sector 61, Mohali, Punjab</footer>
+</nav><main><header><h1>IELTS <em>Journal</em></h1><p>Practical advice, study plans and stories from Bharti Syal in Mohali.</p></header><article class="feature" data-group="Coaching"><div class="cover"><svg class="art" viewBox="0 0 500 350" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="paper"><stop stop-color="#fffdf3"/><stop offset=".84" stop-color="#fff4df"/><stop offset="1" stop-color="#edc8ad"/></linearGradient>
+<g id="leaf"><path d="M0 0Q-59 -10 -44 -67Q-3 -53 0 0" fill="#608479"/><path d="M0 0L-31 -48" stroke="#f7e2bd" fill="none"/></g>
+<g id="star"><path d="M0 -16Q1 0 12 0Q1 1 0 16Q-1 1 -12 0Q-1 0 0 -16" fill="#c38738"/></g>
+<g id="page"><path d="M0 0Q-58 -50 -157 -28L-202 78Q-78 52 0 94Z" fill="url(#paper)" stroke="#d5a682" stroke-width="1.5"/>
+<path d="M-143 -8Q-72 -22 -18 9M-149 4Q-72 -11 -18 20M-154 16Q-72 1 -18 31M-159 28Q-72 13 -18 42M-164 40Q-72 25 -18 53" stroke="#ccaa98" fill="none" stroke-width="2" stroke-linecap="round"/></g>
+</defs>
+<circle cx="245" cy="170" r="147" fill="#f8cfc4"/>
+<circle cx="245" cy="170" r="159" stroke="#fff4dd" fill="none"/>
+<ellipse cx="250" cy="289" rx="222" ry="18" fill="#ac535c" opacity=".17"/>
+<g transform="translate(113 198)"><path d="M0 0Q5 -81 -33 -125M0 0Q19 -70 52 -100" fill="none" stroke="#365a51" stroke-width="3"/>
+<use href="#leaf" transform="translate(-19 -95) scale(.78)"/><use href="#leaf" transform="translate(-6 -51) rotate(-26)"/><use href="#leaf" transform="translate(-11 -75) rotate(55) scale(.78)"/><use href="#leaf" transform="translate(29 -74) scale(-.86 .86)"/><use href="#leaf" transform="translate(11 -35) rotate(26) scale(-.85 .85)"/>
+<path d="M-28 -22H26Q19 -7 34 12Q55 69 21 78H-24Q-58 56 -34 11Z" fill="#bb5863"/><path d="M-29 -21H26" stroke="#812f48" stroke-width="7"/></g>
+<g transform="rotate(4 330 175)">
+<rect x="204" y="146" width="210" height="40" rx="7" fill="#315855"/><path d="M223 147V185M229 147V185M392 147V185" stroke="#efbf76" stroke-width="3"/>
+<rect x="222" y="114" width="172" height="32" rx="5" fill="#ae4359"/><path d="M389 119H250V141H389" fill="#fff3d5"/><path d="M262 126H386M270 134H384" stroke="#d2b38e"/>
+<path d="M336 63Q375 52 358 85Q348 99 330 97" stroke="#a05a39" stroke-width="7" fill="none"/>
+<path d="M265 56H343Q344 101 322 114H284Q263 101 265 56" fill="#df9649"/><ellipse cx="304" cy="56" rx="39" ry="7" fill="#fff0ce"/><ellipse cx="304" cy="57" rx="33" ry="4" fill="#703943"/>
+<path d="M295 41Q281 29 296 13M313 41Q304 33 315 23" stroke="white" fill="none" stroke-linecap="round" stroke-width="4"/></g>
+<g transform="translate(247 193)"><path d="M-204 65L-210 96Q-117 74 -15 108H17Q113 75 209 96L201 65Z" fill="#6d2843"/><path d="M-199 66L-203 88Q-98 67 0 102Q101 67 202 88L197 65" fill="#edbf98"/><use href="#page"/><use href="#page" transform="scale(-1 1)"/>
+<path d="M-63 75L-78 125L-60 115L-49 129L-37 81Z" fill="#bd435c"/></g>
+<g transform="translate(309 260) rotate(-24)"><path d="M0 0L24 -7H137V7H24Z" fill="#efaf47"/><path d="M0 0L24 -7V7Z" fill="#c68555"/><path d="M0 0L9 -3V3Z" fill="#34293e"/><path d="M117 -7H137V7H117" fill="#b54a65"/><path d="M116 -7V7" stroke="#fff1d1" stroke-width="7"/></g>
+<use href="#star" x="218" y="63"/><use href="#star" x="418" y="79"/><use href="#star" x="47" y="170"/><use href="#star" x="458" y="204"/></svg></div><div class="copy"><div class="meta"><b>Featured guide</b><time datetime="2026-12-12">12 December 2026</time></div><h2><a href="ielts-coaching-mohali-demo-class.html">IELTS Coaching in Mohali: What to Ask in a Demo Class</a></h2><p>Comparing IELTS coaching in Phase 7, Sector 61, Mohali? Try a speaking cue card and an essay rewrite, and check fees and feedback before joining.</p><span class="go">Read guide <span aria-hidden="true">↗</span></span></div></article><section aria-label="Article browser"><div class="tools"><div class="filters"><button aria-pressed="true" data-topic="All posts">All posts</button><button aria-pressed="false" data-topic="Coaching">Coaching</button><button aria-pressed="false" data-topic="Preparation">Preparation</button><button aria-pressed="false" data-topic="Writing">Writing</button><button aria-pressed="false" data-topic="Stories">Stories</button></div><label><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input type="search" aria-label="Search articles" placeholder="Search articles"></label></div><div id="results" role="status" class="sr"></div></section><div class="grid"><article class="card" data-group="Stories"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 19 2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-8 11-10 13Z"/></svg></div><div class="copy"><div class="meta"><b>Stories</b><time datetime="2026-12-10">10 December 2026</time></div><h2><a href="bharti-syal-mangat-love-story.html">Bharti Syal aur Mangat ki Prem Kahani</a></h2><p>17 January 2020 ki ek English class se shuru hui kahani: pehli mulaqat, saath bitaye saal, yaadein aur phir milne ki ummeed.</p><span class="go">Read story <span aria-hidden="true">↗</span></span></div></article><article class="card" data-group="Preparation"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21"/></svg></div><div class="copy"><div class="meta"><b>Preparation</b><time datetime="2026-11-26">26 November 2026</time></div><h2><a href="bharti-syal-ielts-preparation-tips.html">IELTS Preparation Tips by Bharti Syal: 10 Ways to Improve Your Band Score</a></h2><p>Bharti Syal, IELTS trainer in Mohali, shares her 10 IELTS preparation tips for Listening, Reading, Writing and Speaking.</p><span class="go">Read guide <span aria-hidden="true">↗</span></span></div></article><article class="card" data-group="Coaching"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16"/></svg></div><div class="copy"><div class="meta"><b>Coaching</b><time datetime="2026-09-02">02 September 2026</time></div><h2><a href="bharti-syal-ielts-coaching-mohali.html">Bharti Syal IELTS Coaching in Mohali: What Students Learn in Her Classes</a></h2><p>Who Bharti Syal is, how her IELTS classes in Phase 7, Sector 61, Mohali cover all four modules, and how to book a free demo class.</p><span class="go">Read guide <span aria-hidden="true">↗</span></span></div></article><article class="card" data-group="Writing"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21L5 15L17 3Q18 2 19 3L21 5Q22 6 21 7L9 19ZM15 5L19 9M5 15L9 19"/></svg></div><div class="copy"><div class="meta"><b>Writing</b><time datetime="2025-07-24">24 July  2025</time></div><h2><a href="ielts-writing-task-2-essay-structure.html">IELTS Writing Task 2 Essay Structure: A Simple 4-Paragraph Plan</a></h2><p>The essay structure Bharti Syal teaches in Mohali: 4 paragraphs, 5 essay types, how examiners mark you, a sample essay and a 40-minute plan.</p><span class="go">Read guide <span aria-hidden="true">↗</span></span></div></article><article class="card" data-group="Preparation"><div class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H19V22H5ZM9 3H15V7H9ZM9 12H15M9 16H13"/></svg></div><div class="copy"><div class="meta"><b>Preparation</b><time datetime="2024-05-10">10 May 2024</time></div><h2><a href="ielts-coaching-mohali-guide.html">IELTS Coaching in Mohali: 2026 Guide to Fees, Format and Preparation</a></h2><p>IELTS exam fee in 2026, test format, band scores, Chandigarh test centres, how to choose IELTS classes in Mohali and a 6-week study plan.</p><span class="go">Read guide <span aria-hidden="true">↗</span></span></div></article></div><button id="reset" hidden>Clear filters</button></main><footer>© 2026 Bharti Syal · IELTS Coaching, Phase 7, Sector 61, Mohali, Punjab</footer>
 
 <script>
   (function(){
@@ -132,6 +125,23 @@ footer{text-align:center;padding:36px 24px;background:#3d2630;color:#f0dfe3;font
       btn.innerHTML=open?'&#10005;':'&#9776;';
     });
   })();
-</script>
-</body>
-</html>
+
+const filters=[...document.querySelectorAll('[data-topic]')],posts=[...document.querySelectorAll('article')],search=document.querySelector('input'),result=document.querySelector('#results'),reset=document.querySelector('#reset'),feature=posts[0],grid=document.querySelector('.grid'),tools=document.querySelector('section');
+let topic='All posts';
+function update(){
+ const q=search.value.trim().toLowerCase(),active=q||topic!=='All posts';
+ if(active)grid.prepend(feature);else tools.before(feature);
+ let n=0;
+ for(const post of posts){
+ post.hidden=!(topic==='All posts'||post.dataset.group===topic)||!((post.textContent+' '+post.dataset.group).toLowerCase().includes(q));
+ if(!post.hidden)n++;
+ }
+ for(const f of filters) f.setAttribute('aria-pressed',String(f.dataset.topic===topic));
+ result.className=n?'sr':'empty';
+ result.textContent=n?n+' articles shown':'No articles found. Try another topic or search term.';
+ reset.hidden=n>0;
+}
+filters.forEach(f=>f.onclick=()=>{topic=f.dataset.topic;update()});
+search.oninput=update;
+reset.onclick=()=>{topic='All posts';search.value='';update();search.focus()};
+</script></body></html>
