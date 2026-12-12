@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /bhartisyal/
-
-Sitemap: https://rgkundra.github.io/bhartisyal/sitemap.xml
