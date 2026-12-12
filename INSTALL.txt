@@ -1,0 +1,7 @@
+Bharti Syal website | Upload guide
+
+1. Open the existing rgkundra/bhartisyal repository. Copy everything INSIDE bhartisyal/ into the main branch root, including assets and the hidden .github/workflows/sitemap.yml. Do not nest bhartisyal inside itself. Use GitHub Desktop or Git to include hidden folders. If uploading in the browser, check that the workflow appears at the correct path and create it manually from the supplied YAML if skipped.
+2. Select GitHub Actions in Settings > Pages > Source. Check the Actions tab for Bharti Syal sitemap and Pages. Run it on main if needed. Verify https://rgkundra.github.io/bhartisyal/sitemap.xml after deployment.
+3. Publish rgkundra.github.io/robots.txt separately at https://rgkundra.github.io/robots.txt via the hostname root Pages site. If a file exists there, merge the sitemap line with existing rules. The project subfolder cannot control robots.txt.
+4. Keep Reference-only and INSTALL.txt offline. These original repository notes are included for completeness.
+5. Check indexing via URL Inspection in the verified Google Search Console property.
