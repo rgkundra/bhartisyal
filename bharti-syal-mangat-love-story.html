@@ -36,106 +36,81 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--rose:#d9778f;--rose-soft:#f7d3dc;--blush:#fdeef2;--cream:#fffaf5;--gold:#c9994a;--gold-soft:#f3e4c7;--ink:#4a3239;--muted:#7d6169;--line:#f0dfe3;--shadow:0 10px 30px rgba(180,90,115,.12)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Poppins',sans-serif;color:var(--ink);line-height:1.9;background:var(--cream);overflow-x:hidden}
-img{max-width:100%;display:block}
-a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
-.hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-.heart{position:absolute;bottom:-40px;color:var(--rose);opacity:.3;animation:rise linear infinite}
-@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.heart{display:none}}
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#342334;--wine:#993955;--muted:#675a62;--line:#eadddf}
+body{font:16px/1.6 'DM Sans',Arial,sans-serif;background:#fffcf9;color:var(--ink)}
+a{color:inherit;text-decoration:none}button,input{font:inherit;color:inherit;background:none;border:none}button{cursor:pointer}
+:focus-visible{outline:3px solid #b36032;outline-offset:4px}
+main,.topnav-inner{width:min(1140px,91%);margin:auto}
+nav{background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:3}
+.topnav-inner,.topnav-links,.tools,.filters,label,.meta{display:flex;align-items:center}
+.topnav-inner,.tools{justify-content:space-between}
+.topnav-inner{min-height:78px}.topnav-brand{font:700 33px 'Dancing Script',Georgia,serif;color:var(--wine)}
+.topnav-links{gap:34px;list-style:none;font-size:15px;font-weight:600}
+.topnav-toggle{display:none}
+[aria-current],.topnav-links a:hover{color:var(--wine);text-decoration:underline;text-underline-offset:7px}
+.nav-cta,.feature .go,#reset{display:inline-flex;align-items:center;gap:16px;border-radius:30px;padding:11px 22px;color:white;background:var(--wine);font-weight:600;font-size:15px}
+.topnav-links .nav-cta:hover,.feature:hover .go,#reset:hover{background:#74233d;color:white;text-decoration:none}
 
-/* Nav */
-.topnav{position:sticky;top:0;z-index:50;background:rgba(255,250,245,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(180,90,115,.08)}
-.topnav-inner{max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.topnav-brand{font-family:'Dancing Script',cursive;font-weight:700;font-size:1.75rem;color:var(--rose);text-decoration:none;line-height:1}
-.topnav-links{display:flex;align-items:center;gap:6px;list-style:none}
-.topnav-links a{display:block;padding:8px 14px;border-radius:30px;text-decoration:none;font-size:.92rem;font-weight:500;color:var(--ink)}
-.topnav-links a:hover,.topnav-links a[aria-current]{background:var(--blush);color:var(--rose)}
-.topnav-links a.nav-cta{background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff}
-.topnav-toggle{display:none;background:none;border:1px solid var(--rose-soft);border-radius:10px;width:44px;height:40px;cursor:pointer;color:var(--rose);font-size:1.3rem}
-@media (max-width:760px){
-  .topnav-toggle{display:block}
-  .topnav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;padding:10px 16px 16px;background:var(--cream);border-bottom:1px solid var(--line)}
-  .topnav-links.open{display:flex}
-  .topnav-links a{padding:12px 16px;border-radius:12px}
-}
+#progress{height:3px;background:var(--wine);position:fixed;inset:0 0 auto;z-index:10;transform:scaleX(0);transform-origin:left}
 
-/* Hero */
-.hero{position:relative;z-index:1;padding:64px 24px 72px;background:radial-gradient(circle at 15% 20%,rgba(247,211,220,.9),transparent 45%),radial-gradient(circle at 85% 80%,rgba(201,153,74,.22),transparent 45%),linear-gradient(160deg,#fffaf5,#fbe3ea)}
-.hero-grid{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.tag{display:inline-block;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rose);padding:8px 18px;border:1px solid var(--rose-soft);border-radius:30px;background:rgba(255,255,255,.6);margin-bottom:20px}
-h1,h2,h3{font-family:'Dancing Script',cursive;font-weight:700;color:var(--rose);line-height:1.15}
-h1{font-size:clamp(3rem,8vw,5.2rem);margin-bottom:10px}
-.names{font-family:'Dancing Script',cursive;font-size:clamp(2rem,5vw,3rem);color:var(--gold)}
-.names span{color:var(--rose)}
-.lead{margin-top:18px;font-size:1.08rem;color:var(--ink);opacity:.85}
-.byline{margin-top:10px;font-size:.9rem;color:var(--muted)}
-.hero-photo{position:relative;justify-self:center;width:100%;max-width:380px}
-.hero-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:200px 200px 24px 24px;border:6px solid #fff;box-shadow:0 18px 40px rgba(180,90,115,.22);background:var(--rose-soft)}
-@media (max-width:800px){.hero-grid{grid-template-columns:1fr;text-align:center;gap:32px}.hero-photo{max-width:280px;order:-1}}
+.crumb{display:flex;justify-content:space-between;align-items:center;padding:21px 0;font-size:14px;color:var(--wine);font-weight:600}
+.hero{background:radial-gradient(ellipse at 72% 60%,#ffeede,transparent 55%),linear-gradient(108deg,#fdf0eb,#f5d6db);border-radius:28px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:58% 42%;align-items:center;padding:48px 6%}
+.tag,.date,.number{text-transform:uppercase;font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--wine)}
+.tag:before{content:"";width:30px;display:inline-block;border-top:2px solid;vertical-align:middle;margin-right:12px}
+h1,h2{font:400 clamp(45px,5.3vw,76px)/1.08 'DM Serif Display',Georgia,serif;letter-spacing:-.035em}
+h1{margin:15px 0 5px}h1 em{color:var(--wine);font-family:Georgia,serif;font-weight:400}
+.names,.sign,figcaption,.love{font:700 36px/1.3 'Dancing Script',Georgia,serif;color:var(--wine)}
+.lead{max-width:495px;margin:21px 0;line-height:1.75;font-size:18px;color:#57444b}
+.byline{font-size:14px;color:var(--muted)}
+.hero-photo{position:relative;width:75%;max-width:306px;justify-self:center;isolation:isolate}
+.hero-photo img{display:block;width:100%;height:auto;border-radius:50% 50% 8px 8px;border:7px solid #fffaf3;box-shadow:0 12px 30px #70384126}
+.hero-photo:before{content:"";position:absolute;inset:-12px -12px 1px 10px;z-index:-1;border:1px solid #bd875e;border-radius:50% 50% 8px 8px}
+.sprig{position:absolute;width:46%;left:-28%;bottom:-4%;filter:drop-shadow(1px 1px 0 #fff)}
+.jump{position:relative;margin:24px 0 0;border-bottom:1px solid var(--line);padding-bottom:22px;display:flex;align-items:center;justify-content:center;gap:36px;font-size:15px;font-weight:600}
+.jump a:hover,.crumb a:hover,.more a{text-decoration:underline;text-underline-offset:5px;color:var(--wine)}
+.jump summary{cursor:pointer;color:var(--wine)}
+.menu{position:absolute;top:36px;background:white;padding:12px;border-radius:15px;z-index:2;box-shadow:0 8px 42px #471d3024;width:min(275px,90vw);left:6%}
+.menu a{display:block;padding:7px 14px}.menu a:hover{background:#fceded}
+.chapter{margin:auto;padding:60px 4%;border-bottom:1px solid var(--line);scroll-margin-top:10px;font-size:18px;line-height:1.8;color:#51404a}
+.paired{display:grid;grid-template-columns:1.35fr 1fr;gap:7%;align-items:center}
+.flip{grid-template-columns:1fr 1.35fr}.flip .text{order:2}
+h2{font-size:clamp(34px,3.3vw,49px);line-height:1.15;margin:10px 0 22px;color:var(--ink)}
+.chapter p+p{margin-top:18px}.number{color:#a24360}.date{display:none}
+.story-photo,.gallery figure{background:white;border:1px solid #efdfda;padding:12px;box-shadow:0 9px 26px #68213d0c;transform:rotate(1.5deg);border-radius:5px;max-width:100%}
+.flip .story-photo{transform:rotate(-1.5deg)}
+.story-photo img,.gallery img{display:block;width:100%;height:auto;max-height:500px;object-fit:contain;background:#fffaf8}
+figcaption{text-align:center;font-size:25px;padding:14px 0 4px}
+.shayari{margin-top:26px;padding:17px 20px;border-left:3px solid #bb5d74;background:#fcf0ed;font:italic 19px/1.7 Georgia,serif;color:#823651}
+.timeline{list-style:none;border-left:1px solid #dba1a9;margin:24px 0 0 8px;padding-left:26px;font-size:16px}
+.timeline li{position:relative;margin-bottom:14px}.timeline li:before{position:absolute;content:"";left:-32px;top:8px;width:11px;height:11px;background:var(--wine);border-radius:50%;box-shadow:0 0 0 4px #fae5e6}
+.timeline strong{display:block;color:var(--wine);font-size:17px}
+#yaadein,#video,#khat{text-align:center;border:0}#yaadein{padding-bottom:25px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:23px}
+.gallery figure{transform:none;padding:9px}.gallery img{position:absolute;inset:0;height:100%;object-fit:contain}.gallery figure,.text{min-width:0}.gallery button{display:block;width:100%;aspect-ratio:1.15;overflow:hidden;cursor:zoom-in;position:relative}.gallery button:after{content:"↗";position:absolute;right:10px;bottom:10px;background:#fff;color:var(--wine);border-radius:50%;width:30px;line-height:30px}
+.video-frame{max-width:780px;aspect-ratio:16/9;margin:28px auto 0;border-radius:20px;overflow:hidden;background:#30232c}
+iframe{width:100%;height:100%;border:0}
+#khat{background:linear-gradient(120deg,#fae6e5,#fff2e5);border-radius:25px}
+.letter{font:italic 22px/1.95 Georgia,serif;margin:24px auto;color:#71394b;max-width:690px}.sign{font-size:30px}
+.btn{display:inline-block;margin-top:23px;padding:12px 21px;border-radius:24px;color:white;background:var(--wine);font-size:15px}
+.more{font-size:15px}footer{text-align:center;padding:35px 5%;font-size:14px}.love{font-size:27px;margin-bottom:10px}
+dialog{margin:auto;border:none;border-radius:15px;color:white;background:#251c25;padding:14px;max-width:95vw;max-height:95dvh}
+dialog::backdrop{background:#231421dc}dialog img{display:block;max-width:85vw;max-height:72dvh;margin:auto}dialog div{display:flex;justify-content:space-around;align-items:center;gap:12px;padding-top:10px}dialog button{font-size:23px;padding:4px 10px}dialog span{text-align:center;font-size:14px}
+@media(max-width:980px){.topnav-links{gap:16px}.jump{gap:18px}.paired{gap:4%}.chapter{padding:42px 2%}}
+@media(max-width:780px){
+.topnav-inner{min-height:66px}.topnav-toggle{display:block;font-size:24px;padding:6px}.topnav-links{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;padding:22px;box-shadow:0 14px 20px #44223315}.topnav-links.open{display:flex;flex-direction:column}
 
-/* Story */
-main{position:relative;z-index:1}
-.chapter{max-width:760px;margin:0 auto;padding:70px 24px 10px;text-align:center}
-.chapter h2{font-size:clamp(2.2rem,5vw,3rem);margin-bottom:6px}
-.chapter h2::after{content:"";display:block;width:64px;height:3px;border-radius:3px;margin:12px auto 22px;background:linear-gradient(90deg,var(--rose),var(--gold))}
-.chapter p{color:var(--muted);font-size:1.03rem;margin:0 auto 16px;max-width:640px}
-.date{display:inline-block;font-size:.85rem;color:var(--gold);letter-spacing:.08em;margin-bottom:8px}
-.alt{background:linear-gradient(180deg,var(--blush),var(--cream))}
-.band{padding-bottom:70px}
 
-/* Photo with text */
-.story-photo{max-width:560px;margin:26px auto 10px;background:#fff;padding:12px 12px 22px;border-radius:8px;box-shadow:0 10px 24px rgba(74,50,57,.16);transform:rotate(-1.5deg)}
-.story-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px;background:var(--rose-soft)}
-.story-photo figcaption,.gallery figcaption{margin-top:10px;font-family:'Dancing Script',cursive;font-size:1.4rem;color:var(--ink);text-align:center}
-.story-photo.right{transform:rotate(1.5deg)}
-
-/* Timeline */
-.timeline{list-style:none;max-width:620px;margin:20px auto 0;text-align:left;border-left:2px solid var(--rose-soft);padding-left:26px}
-.timeline li{position:relative;margin-bottom:22px;color:var(--muted)}
-.timeline li::before{content:"♥";position:absolute;left:-39px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--rose);color:var(--rose);font-size:.7rem;display:flex;align-items:center;justify-content:center}
-.timeline strong{display:block;color:var(--gold);font-weight:500}
-
-/* Gallery */
-.gallery{max-width:980px;margin:34px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:26px 22px;padding:10px}
-.gallery figure{background:#fff;padding:12px 12px 22px;border-radius:6px;box-shadow:0 10px 24px rgba(74,50,57,.16);transform:rotate(-2deg);transition:transform .4s}
-.gallery figure:nth-child(3n+2){transform:rotate(1.8deg) translateY(8px)}
-.gallery figure:nth-child(3n){transform:rotate(-1deg)}
-.gallery figure:hover{transform:rotate(0) translateY(-6px) scale(1.03)}
-.gallery img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:2px;background:var(--rose-soft)}
-@media (max-width:700px){.gallery{grid-template-columns:repeat(2,1fr);gap:20px 14px}}
-
-/* Video */
-.video-frame{position:relative;max-width:760px;margin:30px auto 0;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:var(--shadow);background:#000}
-.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-
-/* Poem */
-.letter{position:relative;max-width:620px;margin:26px auto 0;padding:44px 40px;background:linear-gradient(180deg,#fff,#fffaf2);border-radius:24px;border:1px solid var(--gold-soft);box-shadow:0 14px 34px rgba(201,153,74,.16)}
-.letter p{font-family:'Dancing Script',cursive;font-size:1.7rem;line-height:1.75;color:var(--ink);max-width:none;margin:0}
-.sign{margin-top:18px;font-family:'Dancing Script',cursive;color:var(--gold);font-size:1.7rem}
-@media (max-width:600px){.letter{padding:36px 24px}.letter p{font-size:1.4rem}}
-
-.shayari{font-family:'Dancing Script',cursive;font-size:1.65rem;line-height:1.6;color:var(--rose);max-width:600px;margin:26px auto;padding:18px 22px;border-top:1px solid var(--gold-soft);border-bottom:1px solid var(--gold-soft)}
-.btn{display:inline-block;margin-top:24px;padding:14px 32px;border-radius:40px;background:linear-gradient(135deg,var(--rose),var(--gold));color:#fff;text-decoration:none;font-weight:500;box-shadow:0 10px 26px rgba(217,119,143,.35)}
-.more{font-size:.95rem}
-.more a{color:var(--rose)}
-footer{position:relative;z-index:1;text-align:center;padding:48px 24px;margin-top:70px;color:#f7e9ec;background:linear-gradient(160deg,#5a3a45,#3d2630)}
-footer .love{font-family:'Dancing Script',cursive;font-size:2rem;color:#f7d3dc}
-footer p{font-size:.88rem;color:#e6cdd4}
-</style>
-</head>
-<body>
-<div class="hearts" id="hearts" aria-hidden="true"></div>
-
+.hero-grid{display:flex;flex-direction:column;text-align:center;padding:30px 6%}.tag{font-size:10px}.tag:before{display:none}.names{font-size:29px}.lead{font-size:16px;margin:15px auto}.hero-photo{width:57%;max-width:223px;margin-top:34px}
+.jump{gap:16px;flex-wrap:wrap;font-size:14px}.jump>a:nth-of-type(-n+2){display:none}.menu{left:0}
+.paired{display:flex;flex-direction:column;gap:28px}.flip .text{order:0}.chapter{font-size:17px;padding:36px 3%}.story-photo{width:min(96%,405px)}.gallery{grid-template-columns:1fr 1fr;gap:10px}.gallery figure{padding:5px}.gallery figcaption{font-size:18px;padding:9px 0}.letter{font-size:18px}.shayari{font-size:17px}.sign{font-size:25px}.crumb{font-size:13px}.hero{border-radius:20px}}
+</style></head><body id="top"><div id="progress"></div>
 <nav class="topnav" aria-label="Main navigation">
   <div class="topnav-inner">
     <a class="topnav-brand" href="./">Bharti Syal</a>
-    <button class="topnav-toggle" type="button" aria-expanded="false" aria-controls="topnav-links" aria-label="Menu kholein">&#9776;</button>
+    <button class="topnav-toggle" type="button" aria-expanded="false" aria-controls="topnav-links" aria-label="Toggle navigation">&#9776;</button>
     <ul class="topnav-links" id="topnav-links">
       <li><a href="./">Home</a></li>
       <li><a href="./#kahani">Kahani</a></li>
@@ -145,38 +120,37 @@ footer p{font-size:.88rem;color:#e6cdd4}
     </ul>
   </div>
 </nav>
-
+<main><div class="crumb"><a href="blog.html">← IELTS Journal</a><span>Stories</span></div>
 <header class="hero">
   <div class="hero-grid">
     <div>
       <p class="tag">Ek Prem Kahani · 17 January 2020 se</p>
-      <h1>Hamari Kahani</h1>
+      <h1>Hamari <em>Kahani</em></h1>
       <p class="names">Bharti Syal <span>&amp;</span> Mangat</p>
       <p class="lead">Kuch rishte shabdon mein nahi, ehsaas mein jeeye jaate hain. Yeh kahani hai do dilon ki, ek class ki, aur us pyaar ki jo bina bataye aaya aur hamesha ke liye reh gaya.</p>
       <p class="byline">Likha: Bharti Syal · 10 December 2026</p>
     </div>
     <figure class="hero-photo" style="margin:0">
       <img src="assets/images/hero.webp" alt="Bharti Syal" width="380" height="475" loading="eager">
-    </figure>
+    <svg class="sprig" viewBox="0 0 150 220" aria-hidden="true" fill="none" stroke="#9d4957" stroke-width="1.5"><path d="M142 209Q48 177 43 54M78 169Q38 148 16 118M56 127Q91 102 91 71M101 188Q130 162 120 116"/><g fill="#b0636a" stroke="none"><path d="M53 117Q9 105 15 70Q45 79 53 117M74 163Q65 123 97 119Q97 144 74 163M107 192Q55 194 45 172Q72 165 107 192M120 150Q115 124 142 111Q147 136 120 150M46 83Q39 48 67 39Q68 69 46 83"/></g><path fill="#df8491" d="M44 58Q5 60 6 27Q16 22 24 32Q15 1 34 6Q47 8 43 29Q56 11 61 26Q67 39 44 58ZM90 78Q66 73 69 51Q80 49 85 59Q84 35 98 40Q107 45 99 56Q122 43 115 61Q111 75 90 78Z"/><circle cx="17" cy="117" r="6" fill="#c68e53"/><circle cx="120" cy="116" r="5" fill="#c68e53"/></svg></figure>
   </div>
 </header>
+<div class="jump"><details><summary>Chapters</summary><div class="menu"><a href="#mulaqat">Pehli Mulaqat</a><a href="#safar">Hamara Safar</a><a href="#ehsaas">Woh Ehsaas</a><a href="#parivar">Jab Parivar Bhi Apna Laga</a><a href="#shukriya">Shukriya, Mangat</a><a href="#yaadein">Yaadein</a><a href="#video">Hamari Video</a><a href="#khat">Ek Khat Tumhare Naam</a><a href="#milenge">Hum Kab Milenge?</a></div></details><a href="#mulaqat">Pehli Mulaqat</a><a href="#safar">Hamara Safar</a><a href="#yaadein">Yaadein</a><a href="#video">Video</a><a href="#khat">Ek Khat</a></div>
 
-<main>
-
-<section class="chapter">
+<section id="mulaqat" class="chapter paired "><div class="text"><span class="number">01 &nbsp; / &nbsp; 09 &nbsp; · &nbsp; 17 January 2020</span>
   <span class="date"><time datetime="2020-01-17">17 January 2020</time></span>
   <h2>Pehli Mulaqat</h2>
   <p>Kabhi socha nahi tha ki ek English spoken course meri zindagi ka sabse khoobsurat panna khol dega. Ghar par classes hoti thi, kitaabein khulti thi, sawaal-jawaab hote the. Aur un sabke beech ek naya ehsaas, jo kitaab ke panno se zyada dil mein utarne laga. Us ehsaas ka naam tha Mangat.</p>
   <p>Kehte hain pyaar dastak dekar nahi aata. Mere saath bhi yahi hua. Pehle din sirf ek class thi, phir roz ki baatein hone lagi. Grammar ke sawaalon ke beech kab dil ke sawaal aa gaye, pata hi nahi chala. Padhai ke bahane milna din ka sabse pyaara hissa ban gaya, aur class khatam hone ka waqt sabse bura lagne laga.</p>
   <p>Sirf do mahine lage, aur woh rishta seedha dil tak pahunch gaya. English sikhaate-sikhaate maine woh zubaan seekh li jo kisi kitaab mein nahi likhi hoti: pyaar ki zubaan.</p>
   <blockquote class="shayari">Kitaabon mein dhoondhte rahe hum lafzon ke maayne,<br>Tum mile to samjha, mohabbat ka koi grammar nahi hota.</blockquote>
-  <figure class="story-photo">
+  
+</div><figure class="story-photo">
     <img src="assets/images/yaadein-01.jpg" alt="Bharti Syal aur Mangat – Pehli Mulaqat" width="560" height="420" loading="lazy">
     <figcaption>Pehli Mulaqat</figcaption>
-  </figure>
-</section>
+  </figure></section>
 
-<section class="chapter alt band">
+<section id="safar" class="chapter paired flip"><div class="text"><span class="number">02 &nbsp; / &nbsp; 09</span>
   <h2>Hamara Safar</h2>
   <p>Har prem kahani ke kuch padaav hote hain. Kuch chhote, kuch bade, par har ek mein dil ki dhadkan thodi tez ho jaati thi. Hamari kahani ke padaav yeh the:</p>
   <ol class="timeline">
@@ -187,65 +161,65 @@ footer p{font-size:.88rem;color:#e6cdd4}
     <li><strong>Parivar ka saath</strong>Mummy unse baat karti thi, Papa unhe pasand karte the, aur Dadi bhi unse baat karti thi.</li>
     <li><strong>Shaadi ke khwab</strong>Bahut saare plans the, ek saath ghar basane ke.</li>
   </ol>
-  <figure class="story-photo right">
+  
+</div><figure class="story-photo right">
     <img src="assets/images/yaadein-03.jpg" alt="Bharti Syal aur Mangat – Saath Bitaye Pal" width="560" height="420" loading="lazy">
     <figcaption>Saath Bitaye Pal</figcaption>
-  </figure>
-</section>
+  </figure></section>
 
-<section class="chapter">
+<section id="ehsaas" class="chapter paired "><div class="text"><span class="number">03 &nbsp; / &nbsp; 09</span>
   <h2>Woh Ehsaas</h2>
   <p>Pyaar ko samjhaana mushkil hai, bas mehsoos kiya ja sakta hai. Woh ehsaas tha jab uska message aate hi chehre par apne aap muskaan aa jaati thi. Woh ehsaas tha jab duniya bhar ki bheed mein bhi bas ek awaaz sunne ka mann karta tha. Aur woh ehsaas tha jab uske saath bitaya ek pal, poore din se bada lagta tha.</p>
   <p>Saat saal ek saath chalte hue hamari duniya ek ho gayi thi. Meri subah uski baaton se shuru hoti thi, aur raat uski yaadon par khatam.</p>
-  <figure class="story-photo right">
+  
+  <blockquote class="shayari">Tere saath guzra har lamha ek dua sa lagta hai,<br>Tu paas ho to yeh jahaan bhi naya sa lagta hai.</blockquote>
+</div><figure class="story-photo right">
     <img src="assets/images/yaadein-05.jpg" alt="Bharti Syal aur Mangat – Hamari Hasi" width="560" height="420" loading="lazy">
     <figcaption>Hamari Hasi</figcaption>
-  </figure>
-  <blockquote class="shayari">Tere saath guzra har lamha ek dua sa lagta hai,<br>Tu paas ho to yeh jahaan bhi naya sa lagta hai.</blockquote>
-</section>
+  </figure></section>
 
-<section class="chapter alt band">
+<section id="parivar" class="chapter paired flip"><div class="text"><span class="number">04 &nbsp; / &nbsp; 09</span>
   <h2>Jab Parivar Bhi Apna Laga</h2>
   <p>Ek rishta tab aur bhi khaas ho jaata hai jab ghar waale bhi use apna lein. Mummy Mangat se baatein karti thi, Papa unhe pasand karte the, aur Dadi bhi unse pyaar se baat karti thi. Un dino lagta tha ki hamari kahani sirf hamari nahi, poore parivar ki ho gayi hai.</p>
   <p>Aankhon mein shaadi ke khwab the. Ek chhota sa ghar, jisme hasi ho, sukoon ho, aur hum dono hon. Kitne hi plans bane, kitni hi baar socha ki woh din kaisa hoga jab hum hamesha ke liye ek ho jayenge. Har khwab mein, har plan mein, hum dono saath the.</p>
-  <figure class="story-photo">
+  
+</div><figure class="story-photo">
     <img src="assets/images/yaadein-04.jpg" alt="Bharti Syal aur Mangat – Ek Yaadgaar Din" width="560" height="420" loading="lazy">
     <figcaption>Ek Yaadgaar Din</figcaption>
-  </figure>
-</section>
+  </figure></section>
 
-<section class="chapter">
+<section id="shukriya" class="chapter paired "><div class="text"><span class="number">05 &nbsp; / &nbsp; 09</span>
   <h2>Shukriya, Mangat</h2>
   <p>Mangat ne meri har mod par madad ki, financially bhi aur mere business ko aage badhane mein bhi. Jab main khud par shaq karti thi, tab unki himmat mere saath khadi thi. Aaj main jo kuch bhi hoon, usme unka bahut bada hissa hai. Unki himmat ke bina mera sapna itna aage nahi jaata.</p>
   <p>Pyaar sirf saath hasna nahi hota. Pyaar hota hai jab koi aapke sapne ko apna sapna bana le. Mangat ne yahi kiya, aur iske liye mera dil hamesha unka shukraguzaar rahega.</p>
-  <figure class="story-photo right">
+  
+</div><figure class="story-photo right">
     <img src="assets/images/yaadein-02.jpg" alt="Bharti Syal – Wo Pyaari Si Muskaan" width="560" height="420" loading="lazy">
     <figcaption>Wo Pyaari Si Muskaan</figcaption>
-  </figure>
-</section>
+  </figure></section>
 
-<section class="chapter">
+<section id="yaadein" class="chapter  "><div class="text"><span class="number">06 &nbsp; / &nbsp; 09</span>
   <h2>Yaadein</h2>
   <p>Kuch pal tasveeron mein qaid ho jaate hain, taaki dil jab bhi chahe, unhe phir se jee sake.</p>
-</section>
+</div></section>
 <div class="gallery">
-  <figure><img src="assets/images/yaadein-01.jpg" alt="Pehli Mulaqat" width="400" height="400" loading="lazy"><figcaption>Pehli Mulaqat</figcaption></figure>
-  <figure><img src="assets/images/yaadein-02.jpg" alt="Wo Pyaari Si Muskaan" width="400" height="400" loading="lazy"><figcaption>Wo Pyaari Si Muskaan</figcaption></figure>
-  <figure><img src="assets/images/yaadein-03.jpg" alt="Saath Bitaye Pal" width="400" height="400" loading="lazy"><figcaption>Saath Bitaye Pal</figcaption></figure>
-  <figure><img src="assets/images/yaadein-04.jpg" alt="Ek Yaadgaar Din" width="400" height="400" loading="lazy"><figcaption>Ek Yaadgaar Din</figcaption></figure>
-  <figure><img src="assets/images/yaadein-05.jpg" alt="Hamari Hasi" width="400" height="400" loading="lazy"><figcaption>Hamari Hasi</figcaption></figure>
-  <figure><img src="assets/images/yaadein-06.jpg" alt="Hamesha Saath" width="400" height="400" loading="lazy"><figcaption>Hamesha Saath</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-01.jpg" alt="Pehli Mulaqat" width="400" height="400" loading="lazy"></button><figcaption>Pehli Mulaqat</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-02.jpg" alt="Wo Pyaari Si Muskaan" width="400" height="400" loading="lazy"></button><figcaption>Wo Pyaari Si Muskaan</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-03.jpg" alt="Saath Bitaye Pal" width="400" height="400" loading="lazy"></button><figcaption>Saath Bitaye Pal</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-04.jpg" alt="Ek Yaadgaar Din" width="400" height="400" loading="lazy"></button><figcaption>Ek Yaadgaar Din</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-05.jpg" alt="Hamari Hasi" width="400" height="400" loading="lazy"></button><figcaption>Hamari Hasi</figcaption></figure>
+  <figure><button type="button" aria-haspopup="dialog"><img src="assets/images/yaadein-06.jpg" alt="Hamesha Saath" width="400" height="400" loading="lazy"></button><figcaption>Hamesha Saath</figcaption></figure>
 </div>
 
-<section class="chapter">
+<section id="video" class="chapter  "><div class="text"><span class="number">07 &nbsp; / &nbsp; 09</span>
   <h2>Hamari Video</h2>
   <p>Kuch yaadein tasveeron se zyada, chalti hui palon mein basti hain.</p>
   <div class="video-frame">
     <iframe src="https://www.youtube.com/embed/fqcTAt8o8WA" title="Bharti Syal aur Mangat – Hamari Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </div>
-</section>
+</div></section>
 
-<section class="chapter">
+<section id="khat" class="chapter  "><div class="text"><span class="number">08 &nbsp; / &nbsp; 09</span>
   <h2>Ek Khat Tumhare Naam</h2>
   <div class="letter">
     <p>Teri baaton ki khushboo abhi bhi hawa mein hai,<br>
@@ -258,37 +232,43 @@ footer p{font-size:.88rem;color:#e6cdd4}
     Har dhadkan mein tu, har saans mein tera nishaan hai.</p>
   </div>
   <p class="sign">Hamesha tumhari, Bharti</p>
-</section>
+</div></section>
 
-<section class="chapter alt band">
+<section id="milenge" class="chapter paired "><div class="text"><span class="number">09 &nbsp; / &nbsp; 09</span>
   <h2>Hum Kab Milenge?</h2>
   <p>Har kahani ka ant nahi hota. Kuch kahaniyan bas thodi der ke liye ruk jaati hain, jaise koi gaana jo beech mein tham gaya ho, par uski dhun dil mein bajti rehti hai.</p>
   <p>Dil ke kisi kone mein aaj bhi ek ummeed hai ki kisi din hum phir mil sakein. Wahi muskaan, wahi baatein, aur wahi ehsaas, jaise pehli mulaqat mein tha.</p>
   <blockquote class="shayari">Intezaar bhi ek ibadat hai, agar woh tere liye ho,<br>Main aaj bhi wahin khadi hoon, jahan humne saath chalna seekha tha.</blockquote>
-  <figure class="story-photo">
-    <img src="assets/images/yaadein-06.jpg" alt="Bharti Syal aur Mangat – Hamesha Saath" width="560" height="420" loading="lazy">
-    <figcaption>Hamesha Saath</figcaption>
-  </figure>
+  
   <a class="btn" href="./#kahani">Poori kahani home page par dekhein</a>
   <p class="more" style="margin-top:28px">Aur padhein: <a href="blog.html">Saare blog</a> · <a href="bharti-syal-ielts-preparation-tips.html">IELTS Preparation Tips by Bharti Syal</a></p>
-</section>
+</div><figure class="story-photo">
+    <img src="assets/images/yaadein-06.jpg" alt="Bharti Syal aur Mangat – Hamesha Saath" width="560" height="420" loading="lazy">
+    <figcaption>Hamesha Saath</figcaption>
+  </figure></section>
 
-</main>
+<div class="crumb"><a href="blog.html">← Saare blog</a><a href="#top">Back to top ↑</a></div></main>
 
 <footer>
   <p class="love">Mangat ke saath, hamesha ke liye ❤</p>
   <p>© 2026 Bharti Syal. All rights reserved.</p>
 </footer>
 
+<dialog aria-label="Yaadein"><img alt=""><div><button aria-label="Previous photo">←</button><span></span><button aria-label="Next photo">→</button><button aria-label="Close">×</button></div></dialog>
 <script>
-  (function(){
-    var box=document.getElementById('hearts');
-    for(var i=0;i<14;i++){var h=document.createElement('span');h.className='heart';h.textContent='♥';
-      h.style.left=Math.random()*100+'vw';h.style.fontSize=(14+Math.random()*18)+'px';
-      h.style.animationDuration=(9+Math.random()*10)+'s';h.style.animationDelay=(Math.random()*10)+'s';box.appendChild(h);}
-    var btn=document.querySelector('.topnav-toggle'),menu=document.getElementById('topnav-links');
+var btn=document.querySelector('.topnav-toggle'),menu=document.getElementById('topnav-links');
     btn.addEventListener('click',function(){var open=menu.classList.toggle('open');btn.setAttribute('aria-expanded',open);btn.innerHTML=open?'&#10005;':'&#9776;';});
-  })();
-</script>
-</body>
-</html>
+  
+const chapters=document.querySelector('details');
+document.addEventListener('click',e=>{if(!e.target.closest('summary'))chapters.open=false});
+const progress=document.querySelector('#progress');
+function scrollBar(){progress.style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/(document.documentElement.scrollHeight-innerHeight)))+')'}
+addEventListener('scroll',scrollBar,{passive:true});scrollBar();
+const dlg=document.querySelector('dialog'),pics=[...document.querySelectorAll('.gallery img')],buttons=dlg.querySelectorAll('button');
+let current=0;
+function show(n){current=(n+pics.length)%pics.length;const p=pics[current];dlg.querySelector('img').src=p.src;dlg.querySelector('img').alt=p.alt;dlg.querySelector('span').textContent=(current+1)+' / '+pics.length+' · '+p.alt}
+pics.forEach((p,i)=>p.parentElement.onclick=()=>{show(i);dlg.showModal()});
+buttons[0].onclick=()=>show(current-1);buttons[1].onclick=()=>show(current+1);buttons[2].onclick=()=>dlg.close();
+dlg.onkeydown=e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')chapters.open=false});
+</script></body></html>
