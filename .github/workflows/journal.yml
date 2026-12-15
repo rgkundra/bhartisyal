@@ -42,6 +42,12 @@ jobs:
           check(root+'blog.html' in entries and 'Search articles' in b,'Check sitemap or search')
           print('IST',slot,'Articles',len(cards),'Listing checks passed')
           if not hour or birthday and hour!=23 or f'<!-- slot {slot} -->' in b: quit()
+          seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
+          story=birthday or seq%11==0
+          if seq>264 and not birthday:
+              if hour not in (7,15,23) or f'<!-- archive completed {day} -->' in b:
+                  print('Regular schedule: 07:00, 15:00, 23:00 IST from the next day')
+                  quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
           if not items:
               print(f'::warning::No prepared article for {slot}')
@@ -64,10 +70,12 @@ jobs:
           check(birthday or 1500<=words<=1800,'Article length')
           imgs=set(re.findall('<img [^>]*src="([^"]+)"',body))
           check(len(imgs)>=2 and all(x.startswith('data:image/webp;base64,') or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
-          seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
-          story=birthday or seq%11==0
           if birthday:
               check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Ek kalpanik prem-patra, Mangat ke janamdin ke liye' in page,'Birthday only')
+          elif seq>264:
+              check(stamp==day and 'Archive' not in label,'Use actual publication date')
+              check('Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Birthday already reserved')
+              check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
           else:
               check(seq<=264 and 'Archive' in label and 'Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Archive only')
               check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
@@ -79,7 +87,7 @@ jobs:
           copy=f'<div class="copy"><div class="meta"><b>{group}</b>{date[0]}</div><h2><a href="{name}">{html.escape(title)}</a></h2><p>{html.escape(data["description"])}</p><span class="go">Read more ↗</span></div></article>'
           def card(g,c): return f'<article class="card" data-group="{g}"><div class="symbol" aria-hidden="true">✎</div>'+c
           new=card(group,copy)
-          if stamp>when(cards[0]):
+          if stamp>=when(cards[0]):
               old=cards[0][0]
               g=re.search('data-group="([^"]+)"',old)[1]
               head,rest=old.split('<div class="copy">',1)
@@ -92,6 +100,7 @@ jobs:
           check(b.count('href="'+name+'"')==1 and b.count('<article ')==len(cards)+1,'Listing failed')
           mark=f'<!-- slot {slot} -->'
           if not birthday: mark+=f'<!-- Archive project sequence {seq:03} | {slot} IST | {name} -->'
+          if seq==264 and not birthday: mark+=f'<!-- archive completed {day} -->'
           blog.write_text(b.replace('</body>',mark+'</body>'))
           entries[root+'blog.html'].find(ns+'lastmod').text=day
           entry=ET.SubElement(tree.getroot(),ns+'url')
