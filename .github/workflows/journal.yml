@@ -84,7 +84,7 @@ jobs:
               def generate(p):
                   payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'minimal'}}}
                   req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
-                  import time,urllib.error
+                  import time
                   for trial in range(3):
                       try:
                           with urllib.request.urlopen(req,timeout=90) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
