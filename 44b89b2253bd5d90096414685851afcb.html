@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Visitor locations · Bharti Syal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f3;color:#302332;font:15px/1.45 system-ui}main{max-width:1180px;margin:auto;padding:26px 4%}header,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #e3dcd7;padding-bottom:18px}em,h1,h2,strong{font-family:Georgia,serif;font-weight:normal}em{font-size:26px;color:#963554}small,p{color:#706571;font-size:13px}p{margin:4px 0}label,select{font:inherit}select{border:1px solid #dfd6d1;background:white;color:inherit;padding:10px;border-radius:10px;max-width:100%}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-1.5px;margin:0}h2{margin:0;font-size:24px}.intro{margin:26px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pair{grid-template-columns:1.1fr 1fr;margin-top:16px}section{background:white;border:1px solid #ebe2dd;padding:22px;border-radius:20px;min-width:0}.stats section:first-child{background:#782947;color:white}.stats section:first-child small{color:#f7d9e2}strong{display:block;font-size:38px;margin:5px 0}.pill{background:#f8eacb;color:#714408;font-size:12px;border-radius:20px;padding:7px 13px;font-weight:650}.line{margin-top:18px;font-size:14px}.line b{font-variant-numeric:tabular-nums}.track{background:#f6efef;height:8px;border-radius:9px;margin-top:7px;overflow:hidden}.track div{background:#a43f61;height:100%;border-radius:9px}#areas .track div{background:#338378}footer{margin:20px auto;color:#766572;font-size:13px}.note{background:#f0f6f3;color:#275c52;padding:12px;border-radius:12px;margin-top:22px}.row{flex-wrap:wrap}#trend{display:flex;height:90px;align-items:end;gap:5px;margin:18px 0 8px}#trend div{background:#dd9fb0;flex:1;border-radius:5px 5px 0 0}#trend div:last-child{background:#902b4f}.bottom{margin-top:16px} @media(max-width:760px){.grid{grid-template-columns:1fr 1fr;gap:10px}.pair{grid-template-columns:1fr}section{padding:16px}strong{font-size:30px}header{flex-wrap:wrap}small{font-size:12px}}
+</style>
+<main><header><em>Bharti Syal</em><span class="pill" id="mode">DEMO · Sample data only</span></header>
+<div class="row intro"><div><h1>Visitor locations</h1><p>Website &amp; IELTS Journal · India time</p></div><select id="period" aria-label="Time period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
+<div class="grid stats" id="stats"></div>
+<div class="grid pair"><section><h2>Visits by city</h2><p>Approximate network location · All visits</p><div id="cities"></div></section>
+<section><div class="row"><h2>Phase &amp; sector</h2><select id="city" aria-label="Area city"></select></div><p>Optional answers from visitors</p><div id="areas"></div><div class="note" id="summary"></div></section></div>
+<section class="bottom"><div class="row"><h2>Daily visits</h2><small id="range"></small></div><div id="trend"></div><div class="row"><small id="first"></small><small>Today</small></div></section>
+<footer>One visit per browsing session (30 minutes between page loads starts another). A visitor may return. City estimates can vary by network. Area answers are separate and may differ from the estimated city. No GPS or address required.</footer></main>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-IN'),day=i=>new Date(Date.now()+19800000-i*86400000).toISOString().slice(0,10);
+let rows=[];
+/* DEMO */
+for(let i=0;i<30;i++){
+let d=day(i),push=(kind,city,area,n)=>rows.push({d,kind,city,area,n});
+['Mohali','Chandigarh','Panchkula','Ludhiana','New Delhi','Unknown'].forEach((c,j)=>{let n=Math.floor((35-j*6)*(.65+((i*5+j*3)%13)/20));push('visit',c,'',n);push('blog',c,'',n+4);push('page',c,'',n+9)});
+for(let [c,list] of Object.entries({Mohali:['Phase 7 · Sector 61','Phase 3B2','Sector 70','Sector 71','Sector 67'],Chandigarh:['Sector 17','Sector 22','Sector 34','Sector 43'],Panchkula:['Sector 5','Sector 11']}))list.forEach((a,j)=>push('area',c,a,Math.max(1,6-j-i%3)))
+}
+/* END DEMO */
+function bars(id,m,total){
+let el=$(id);el.replaceChildren();
+for(let [k,n] of Object.entries(m).sort((a,b)=>b[1]-a[1])){
+let line=document.createElement('div');line.className='line';let b=document.createElement('b');b.textContent=fmt(n)+' · '+Math.round(100*n/total)+'%';line.append(k,b);let track=document.createElement('div');track.className='track';let fill=document.createElement('div');fill.style.width=100*n/total+'%';track.append(fill);el.append(line,track)}
+if(!el.children.length)el.textContent='No data for this period.'}
+function draw(){
+let days=+$('period').value,r=rows.filter(x=>x.d>=day(days-1)&&x.d<=day(0)),sum=a=>a.reduce((n,x)=>n+x.n,0),by=(a,key)=>{let m=Object.create(null);for(let x of a)m[x[key]]=(m[x[key]]||0)+x.n;return m},v=r.filter(x=>x.kind==='visit'),a=r.filter(x=>x.kind==='area'),old=$('city').value;
+$('city').replaceChildren(...[]);for(let c of new Set(['Mohali','Chandigarh','Panchkula',...a.map(x=>x.city)]))$('city').add(new Option(c,c));$('city').value=old||'Mohali';
+let sub=a.filter(x=>x.city===$('city').value),cm=by(v,'city');
+$('stats').innerHTML=[['Total visits',sum(v),'Sessions'],['Website views',sum(r.filter(x=>['page','blog'].includes(x.kind))),'Includes blog'],['Blog views',sum(r.filter(x=>x.kind==='blog')),'Journal & articles'],['Area replies',sum(a),'Voluntary']].map(([k,n,s])=>'<section>'+k+'<strong>'+fmt(n)+'</strong><small>'+s+'</small></section>').join('');
+bars('cities',cm,sum(v));bars('areas',by(sub,'area'),sum(sub));$('summary').textContent=fmt(sum(sub))+' area replies for '+$('city').value+'. Percentages use only these replies.';
+let m=by(v,'d'),max=Math.max(1,...Object.values(m));$('trend').replaceChildren();for(let i=days-1;i>=0;i--){let e=document.createElement('div'),n=m[day(i)]||0;e.style.height=100*n/max+'%';e.title=day(i)+' · '+n+' visits';$('trend').append(e)}$('first').textContent=day(days-1);$('range').textContent=fmt(sum(v))+' visits'}
+$('period').onchange=$('city').onchange=draw;draw();
+</script></html>
