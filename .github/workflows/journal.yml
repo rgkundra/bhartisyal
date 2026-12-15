@@ -78,11 +78,14 @@ jobs:
               def generate(p):
                   payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'minimal'}}}
                   req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
-                  with urllib.request.urlopen(req,timeout=180) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
+                  with urllib.request.urlopen(req,timeout=100) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
                   return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
               esc=html.escape
               for attempt in range(2):
-                  obj=generate(prompt)
+                  try: obj=generate(prompt)
+                  except TimeoutError:
+                      if attempt: raise
+                      continue
                   parts=obj['parts']
                   count=sum(len((' '.join(p['paragraphs'])+' '+p['heading']).split()) for p in parts)
                   if 1500<=count<=1760 and len(parts)>=4: break
@@ -94,9 +97,9 @@ jobs:
                   if length()>=1500: break
                   brief='Write a fresh standalone '+('reflective interlude in the same fictional story, no ending' if story else 'worked practice exercise with a detailed answer key')+' for '+obj['title']+'. Use '+str(1750-length())+' words in short 55 word paragraphs. JSON only {"parts":[{"heading":"...","paragraphs":["..."],"tip":"short reminder"}]}. Avoid these headings: '+str([p['heading'] for p in parts])
                   if story: brief=brief.replace('Bharti','FEMALE').replace('Mangat','MALE')
-                  parts[-1:-1]=generate(brief)['parts']
+                  parts[-1:-1]=generate(brief+' Do not use any question marks. Write only declarative sentences.')['parts']
               while length()>1760:
-                  options=[(len(q.split()),i,j) for i,p in enumerate(parts) for j,q in enumerate(p['paragraphs']) if len(p['paragraphs'])>1 and j>0 and i<len(parts)-1 and length()-len(q.split())>=1500]
+                  options=[(len(q.split()),i,j) for i,p in enumerate(parts) for j,q in enumerate(p['paragraphs']) if len(p['paragraphs'])>1 and j>0 and i<len(parts)-1 and (seq!=2 or '?' not in q) and length()-len(q.split())>=1500]
                   if not options: break
                   _,i,j=min(options,key=lambda v:abs(length()-v[0]-1650))
                   del parts[i]['paragraphs'][j]
