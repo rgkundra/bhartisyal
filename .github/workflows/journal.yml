@@ -73,8 +73,10 @@ jobs:
                   notice='Ek kalpanik prem-patra, Mangat ke janamdin ke liye' if birthday else 'Bharti aur Mangat ki ek kalpanik prem kahani'
                   prompt='Fiction in Roman Hinglish about two fictional adults FEMALE and MALE. Use these exact placeholder names. Warm tender romantic moments, original shayari, regret over unintended hurt, no allegations or real claims. '+('Imagined first person birthday letter one hour before midnight with English class motif, wish him happy birthday.' if birthday else 'Third person story set around '+['coffee','a road trip','a gurdwara visit','shopping','a church visit','a lakeside walk'][seq%6]+'. Alternate who pays for coffee.')
               prompt+=' Return JSON only { "title":"...", "summary":"...", "parts":[{"heading":"...", "paragraphs":["..."], "tip":"short 12 word takeaway"}] }. Write 8 sections each with 200 words of prose across 3 paragraphs, 1600 words total. Plain text, no markup. Unique theme number '+str(seq)
+              if seq==2 and not birthday:
+                  prompt+=' Override topic and section count: IELTS Speaking Part 1: 50 Common Questions and Sample Answers. Exactly 10 sections each with five numbered question and answer pairs, each pair in one paragraph, 31 words per pair. Original practice material only.'
               def generate(p):
-                  payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000}}
+                  payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'minimal'}}}
                   req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
                   with urllib.request.urlopen(req,timeout=180) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
                   return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
@@ -101,6 +103,8 @@ jobs:
               count=length()
               print('Final word count',count)
               check(1500<=count<=1760 and len(parts)>=4,'Length check failed')
+              if seq==2 and not birthday:
+                  check(sum(q.count('?') for p in parts for q in p['paragraphs'])==50,'Need exactly 50 questions')
               headline='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' if birthday else obj['title'].strip()
               slug=re.sub('[^a-z0-9]+','-',headline.lower())[:86].strip('-')+'.html'
               check(len(slug)>10 and slug not in b,'Duplicate')
