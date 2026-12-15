@@ -157,6 +157,8 @@ jobs:
           name=src.name
           check(re.fullmatch('[a-z0-9-]+[.]html',name) and not Path(name).exists() and name not in b and root+name not in entries,'Invalid or duplicate slug')
           page=src.read_text()
+          page=re.sub(r'<img\b(?![^>]*\stitle\s*=)', '<img title="Bharti Syal &amp; Mangat"', page, flags=re.I)
+          src.write_text(page)
           data=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',page,re.S)[1])
           title=data['headline']
           check(data['datePublished']==day and data['mainEntityOfPage']==root+name and f'rel="canonical" href="{root}{name}"' in page,'Metadata mismatch')
