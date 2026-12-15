@@ -187,7 +187,26 @@ details{padding:16px}article,article>p:first-child{font-size:17px;line-height:1.
     <p>Independent coaching. Not affiliated with IELTS, IDP, the British Council or Cambridge.</p>
     <p>© 2026 Bharti Syal. All rights reserved.</p>
   </div>
-<div class="journal-views" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 0" title="Page loads including repeat visits"><img referrerpolicy="no-referrer" style="display:block;height:22px;width:auto;max-width:100%;border-radius:6px" alt="Site views" src="https://hits.sh/rgkundra.github.io/bhartisyal.svg?label=Site%20views&amp;color=993955&amp;labelColor=38263a"><img referrerpolicy="no-referrer" style="display:block;height:22px;width:auto;max-width:100%;border-radius:6px" alt="Blog views" src="https://hits.sh/rgkundra.github.io/bhartisyal/blog.html.svg?label=Blog%20views&amp;color=993955&amp;labelColor=38263a"></div></footer>
+<div class="journal-views" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 0" title="Page loads including repeat visits"><img referrerpolicy="no-referrer" style="display:block;height:22px;width:auto;max-width:100%;border-radius:6px" alt="Site views" data-hit="https://hits.sh/rgkundra.github.io/bhartisyal.svg?label=Site%20views&amp;color=993955&amp;labelColor=38263a"><img referrerpolicy="no-referrer" style="display:block;height:22px;width:auto;max-width:100%;border-radius:6px" alt="Blog views" data-hit="https://hits.sh/rgkundra.github.io/bhartisyal/blog.html.svg?label=Blog%20views&amp;color=993955&amp;labelColor=38263a"></div></footer><script>
+(function(){
+  const key='bhartisyal.skipViews';
+  const button=document.getElementById('view-pref');
+  let skip=false;
+  try{skip=localStorage.getItem(key)==='yes'}catch(e){}
+  if(button){
+    button.textContent=skip?'Counting off on this browser · Turn on':'Exclude this browser from counts';
+    button.onclick=function(){
+      try{localStorage.setItem(key,skip?'no':'yes');location.reload()}
+      catch(e){button.textContent='Enable site storage to save this setting'}
+    };
+  }
+  for(const img of document.querySelectorAll('img[data-hit]')){
+    const url=img.dataset.hit;
+    const blog=url.includes('/blog.html.svg');
+    img.src=skip?'https://img.shields.io/badge/dynamic/json?url='+encodeURIComponent(url.split('.svg?')[0].replace('hits.sh/','hits.sh/api/urns/'))+'&query=%24.total&label='+(blog?'Blog':'Site')+'%20views&color=993955&labelColor=38263a':url;
+  }
+})();
+</script>
 <script>
   (function(){
     var btn=document.querySelector('.topnav-toggle'),menu=document.getElementById('topnav-links');
