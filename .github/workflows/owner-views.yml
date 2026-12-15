@@ -1,0 +1,53 @@
+name: Install browser view preference
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/owner-views.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow owner to exclude browser
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          import re
+          script="""<script>
+          (function(){
+            const key='bhartisyal.skipViews';
+            const button=document.getElementById('view-pref');
+            let skip=false;
+            try{skip=localStorage.getItem(key)==='yes'}catch(e){}
+            if(button){
+              button.textContent=skip?'Counting off on this browser · Turn on':'Exclude this browser from counts';
+              button.onclick=function(){
+                try{localStorage.setItem(key,skip?'no':'yes');location.reload()}
+                catch(e){button.textContent='Enable site storage to save this setting'}
+              };
+            }
+            for(const img of document.querySelectorAll('img[data-hit]')){
+              const url=img.dataset.hit;
+              const blog=url.includes('/blog.html.svg');
+              img.src=skip?'https://img.shields.io/badge/dynamic/json?url='+encodeURIComponent(url.split('.svg?')[0].replace('hits.sh/','hits.sh/api/urns/'))+'&query=%24.total&label='+(blog?'Blog':'Site')+'%20views&color=993955&labelColor=38263a':url;
+            }
+          })();
+          </script>"""
+          for p in Path('.').glob('*.html'):
+              s=p.read_text()
+              if 'src="https://hits.sh/rgkundra.github.io/bhartisyal' not in s: continue
+              s=s.replace('src="https://hits.sh/rgkundra.github.io/bhartisyal','data-hit="https://hits.sh/rgkundra.github.io/bhartisyal')
+              if p.name=='vist.html':
+                  s=s.replace('<footer>', '<button type="button" id="view-pref" style="margin-top:20px;padding:12px 18px;background:#782947;color:white;border:none;border-radius:24px;cursor:pointer"></button><footer>').replace('Counts include repeat views and may increase when this dashboard loads.', 'Excluded browsers show cached totals. Other browsers count repeat views.')
+              assert '</footer>' in s
+              p.write_text(s.replace('</footer>', '</footer>'+script,1))
+          PY
+          git add -u -- '*.html'
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Respect per-browser counter exclusion on site and blog"
+          git push origin HEAD:main
