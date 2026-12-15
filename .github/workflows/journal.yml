@@ -1,0 +1,126 @@
+name: IELTS Journal publisher
+on:
+  schedule:
+    - cron: '30 1,5,9,13,17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: journal-main
+jobs:
+  journal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: prepare
+        run: |
+          python3 - <<'PY'
+          import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
+          day=now.date().isoformat()
+          hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
+          birthday=day=='2026-12-26'
+          slot=f'{day}-{hour:02}'
+          blog=Path('blog.html')
+          b=blog.read_text()
+          root='https://rgkundra.github.io/bhartisyal/'
+          ns='{http://www.sitemaps.org/schemas/sitemap/0.9}'
+          ET.register_namespace('',ns[1:-1])
+          tree=ET.parse('sitemap.xml')
+          entries={e.findtext(ns+'loc'):e for e in tree.getroot()}
+          def check(ok,msg):
+              if not ok: raise ValueError(msg)
+          def when(m): return re.search('datetime="([0-9-]+)"',m[0])[1]
+          cards=list(re.finditer('<article .*?</article>',b,re.S))
+          check(cards and all(when(x)>=when(y) for x,y in zip(cards,cards[1:])), 'Check listing order')
+          check(root+'blog.html' in entries and 'Search articles' in b,'Check sitemap or search')
+          print('IST',slot,'Articles',len(cards),'Listing checks passed')
+          if not hour or birthday and hour!=23 or f'<!-- slot {slot} -->' in b: quit()
+          items=list((Path('.github/queue')/slot).glob('*.html'))
+          if not items:
+              print(f'::warning::No prepared article for {slot}')
+              quit()
+          check(len(items)==1,'Expected one article')
+          src=items[0]
+          name=src.name
+          check(re.fullmatch('[a-z0-9-]+[.]html',name) and not Path(name).exists() and name not in b and root+name not in entries,'Invalid or duplicate slug')
+          page=src.read_text()
+          data=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',page,re.S)[1])
+          title=data['headline']
+          check(data['datePublished']==day and data['mainEntityOfPage']==root+name and f'rel="canonical" href="{root}{name}"' in page,'Metadata mismatch')
+          check(html.escape(title) not in b and 'href="blog.html"' in page,'Duplicate or missing navigation')
+          date=re.search('<time datetime="([0-9-]+)">([^<]+)</time>',page)
+          stamp,label=date.groups()
+          parsed=dt.date.fromisoformat(stamp)
+          check(parsed.strftime('%-d %B %Y') in label,'Archive label mismatch')
+          body=page.split('<article>')[1].split('</article>')[0]
+          words=len(re.sub('<[^>]+>',' ',body).split())
+          check(birthday or 1500<=words<=1800,'Article length')
+          imgs=set(re.findall('<img [^>]*src="([^"]+)"',body))
+          check(len(imgs)>=2 and all(x.startswith('data:image/webp;base64,') or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
+          seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
+          story=birthday or seq%11==0
+          if birthday:
+              check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Ek kalpanik prem-patra, Mangat ke janamdin ke liye' in page,'Birthday only')
+          else:
+              check(seq<=264 and 'Archive' in label and 'Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Archive only')
+              check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
+              start=dt.date(2024,5,10)
+              week=(parsed-start).days//7
+              dates=[when(m) for m in cards]
+              check(week>=0 and stamp<='2026-12-15' and stamp not in dates and sum((dt.date.fromisoformat(d)-start).days//7==week for d in dates)<2,'Archive week full or invalid')
+          group='Stories' if story else 'Preparation'
+          copy=f'<div class="copy"><div class="meta"><b>{group}</b>{date[0]}</div><h2><a href="{name}">{html.escape(title)}</a></h2><p>{html.escape(data["description"])}</p><span class="go">Read more ↗</span></div></article>'
+          def card(g,c): return f'<article class="card" data-group="{g}"><div class="symbol" aria-hidden="true">✎</div>'+c
+          new=card(group,copy)
+          if stamp>when(cards[0]):
+              old=cards[0][0]
+              g=re.search('data-group="([^"]+)"',old)[1]
+              head,rest=old.split('<div class="copy">',1)
+              new=card(g,'<div class="copy">'+rest.replace('Featured guide',g))
+              b=b.replace(old,head.replace('data-group="'+g+'"','data-group="'+group+'"')+copy)
+              b=b.replace('<div class="grid">','<div class="grid">'+new,1)
+          else:
+              pos=next((m.start() for m in cards[1:] if when(m)<stamp),cards[-1].end())
+              b=b[:pos]+new+b[pos:]
+          check(b.count('href="'+name+'"')==1 and b.count('<article ')==len(cards)+1,'Listing failed')
+          mark=f'<!-- slot {slot} -->'
+          if not birthday: mark+=f'<!-- Archive project sequence {seq:03} | {slot} IST | {name} -->'
+          blog.write_text(b.replace('</body>',mark+'</body>'))
+          entries[root+'blog.html'].find(ns+'lastmod').text=day
+          entry=ET.SubElement(tree.getroot(),ns+'url')
+          ET.SubElement(entry,ns+'loc').text=root+name
+          ET.SubElement(entry,ns+'lastmod').text=day
+          tree.write('sitemap.xml',encoding='utf-8',xml_declaration=True)
+          src.rename(name)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print(f'name={name}',file=f)
+          print(title,words,stamp,root+name)
+          PY
+      - if: steps.prepare.outputs.name != '' && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.prepare.outputs.name }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A -- blog.html sitemap.xml "$NAME" .github/queue
+          git commit -m "Publish $NAME"
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          base=https://rgkundra.github.io/bhartisyal
+          for i in {1..24}; do
+            sleep 15
+            if curl -fsS "$base/$NAME?v=$GITHUB_RUN_ID" -o /tmp/page && grep -Fq "$NAME" /tmp/page &&
+              curl -fsS "$base/blog.html?v=$GITHUB_RUN_ID" -o /tmp/list && grep -Fq "$NAME" /tmp/list &&
+              curl -fsS "$base/sitemap.xml?v=$GITHUB_RUN_ID" -o /tmp/map && grep -Fq "$NAME" /tmp/map; then
+              echo "$base/$NAME" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          exit 1
