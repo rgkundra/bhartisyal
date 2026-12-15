@@ -1,0 +1,38 @@
+name: Install footer counters
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-counters.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add badges to public pages once
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          def badge(path,label):
+              return f'<img referrerpolicy="no-referrer" style="display:block;height:22px;width:auto;max-width:100%;border-radius:6px" alt="{label} views" src="https://hits.sh/rgkundra.github.io/bhartisyal{path}.svg?label={label}%20views&amp;color=993955&amp;labelColor=38263a">'
+          for loc in ET.parse('sitemap.xml').iterfind('.//{*}loc'):
+              name=loc.text.split('/')[-1] or 'index.html'
+              if not name.endswith('.html'): continue
+              p=Path(name)
+              s=p.read_text()
+              if 'journal-views' in s: continue
+              assert s.count('</footer>')==1, name
+              badges=badge('','Site')
+              if name not in ('index.html','bec.html','seo-keywords.html'):
+                  badges+=badge('/blog.html','Blog')
+              block='<div class="journal-views" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px auto 0" title="Page loads including repeat visits">'+badges+'</div>'
+              p.write_text(s.replace('</footer>',block+'</footer>'))
+          PY
+          git add -u -- '*.html'
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Display site and blog views in public footers"
+          git push origin HEAD:main
