@@ -78,7 +78,14 @@ jobs:
               def generate(p):
                   payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'minimal'}}}
                   req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
-                  with urllib.request.urlopen(req,timeout=100) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
+                  import time,urllib.error
+                  for trial in range(3):
+                      try:
+                          with urllib.request.urlopen(req,timeout=90) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
+                          break
+                      except urllib.error.HTTPError as exc:
+                          if trial==2 or exc.code not in (500,502,503,504): raise
+                          time.sleep(10*(trial+1))
                   return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
               esc=html.escape
               for attempt in range(2):
