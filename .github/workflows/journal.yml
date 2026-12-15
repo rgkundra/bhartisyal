@@ -85,6 +85,21 @@ jobs:
                   count=sum(len((' '.join(p['paragraphs'])+' '+p['heading']).split()) for p in parts)
                   if 1500<=count<=1760 and len(parts)>=4: break
                   prompt+=f' Previous length {count} words. Adjust by factor {1650/max(count,1):.2f}.'
+              def length():
+                  return sum(len((' '.join(p['paragraphs'])+' '+p['heading']).split()) for p in parts)
+              print('Initial word count',count)
+              for extra in range(2):
+                  if length()>=1500: break
+                  brief='Write a fresh standalone '+('reflective interlude in the same fictional story, no ending' if story else 'worked practice exercise with a detailed answer key')+' for '+obj['title']+'. Use '+str(1750-length())+' words in short 55 word paragraphs. JSON only {"parts":[{"heading":"...","paragraphs":["..."],"tip":"short reminder"}]}. Avoid these headings: '+str([p['heading'] for p in parts])
+                  if story: brief=brief.replace('Bharti','FEMALE').replace('Mangat','MALE')
+                  parts[-1:-1]=generate(brief)['parts']
+              while length()>1760:
+                  options=[(len(q.split()),i,j) for i,p in enumerate(parts) for j,q in enumerate(p['paragraphs']) if len(p['paragraphs'])>1 and j>0 and i<len(parts)-1 and length()-len(q.split())>=1500]
+                  if not options: break
+                  _,i,j=min(options,key=lambda v:abs(length()-v[0]-1650))
+                  del parts[i]['paragraphs'][j]
+              count=length()
+              print('Final word count',count)
               check(1500<=count<=1760 and len(parts)>=4,'Length check failed')
               headline='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' if birthday else obj['title'].strip()
               slug=re.sub('[^a-z0-9]+','-',headline.lower())[:86].strip('-')+'.html'
