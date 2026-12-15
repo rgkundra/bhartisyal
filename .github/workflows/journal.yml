@@ -17,6 +17,8 @@ jobs:
         with:
           ref: main
       - id: prepare
+        env:
+          JOURNAL_KEY: ${{ secrets.IELTS_GEMINI_KEY }}
         run: |
           python3 - <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
@@ -50,8 +52,71 @@ jobs:
                   quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
           if not items:
-              print(f'::warning::No prepared article for {slot}')
-              quit()
+              import urllib.request,base64,textwrap
+              key=os.getenv('JOURNAL_KEY')
+              check(key,'Missing IELTS_GEMINI_KEY')
+              start=dt.date(2024,5,10)
+              used=[when(m) for m in cards]
+              target=now.date()
+              if seq<=264 and not birthday:
+                  for w in range(136):
+                      dates=[start+dt.timedelta(days=w*7+i) for i in [0,4,1,2,3,5,6]]
+                      if sum(d.isoformat() in used for d in dates)<2:
+                          target=next(d for d in dates if d.isoformat() not in used and d<=dt.date(2026,12,15))
+                          break
+              tag=('Archive · ' if seq<=264 and not birthday else '')+target.strftime('%-d %B %Y')
+              topic=['Speaking follow-up questions','IELTS reading','Workplace English','IELTS writing','Listening practice','Spoken grammar','Interview practice'][seq%7]
+              city=['Mohali Phase 7 Sector 61','Chandigarh','Panchkula','Ludhiana','Mohali','Noida','Faridabad','Gurugram','Delhi'][seq%9]
+              notice=''
+              prompt=f'Original evergreen English lesson for adults on a narrow learner question about {topic}, with an everyday example in {city}. Answer directly, then practical drills, common errors, model answers and quiz with key. Avoid changing facts, guarantees or invented claims. Avoid these recent slugs: '+str([x for x in re.findall('href="([a-z0-9-]+).html"',b) if not any(y in x for y in ('bharti','mangat','kundra'))][:30])
+              if story:
+                  notice='Ek kalpanik prem-patra, Mangat ke janamdin ke liye' if birthday else 'Bharti aur Mangat ki ek kalpanik prem kahani'
+                  prompt='Fiction in Roman Hinglish about two fictional adults FEMALE and MALE. Use these exact placeholder names. Warm tender romantic moments, original shayari, regret over unintended hurt, no allegations or real claims. '+('Imagined first person birthday letter one hour before midnight with English class motif, wish him happy birthday.' if birthday else 'Third person story set around '+['coffee','a road trip','a gurdwara visit','shopping','a church visit','a lakeside walk'][seq%6]+'. Alternate who pays for coffee.')
+              prompt+=' Return JSON only { "title":"...", "summary":"...", "parts":[{"heading":"...", "paragraphs":["..."], "tip":"short 12 word takeaway"}] }. Write 8 sections each with 200 words of prose across 3 paragraphs, 1600 words total. Plain text, no markup. Unique theme number '+str(seq)
+              def generate(p):
+                  payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000}}
+                  req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
+                  with urllib.request.urlopen(req,timeout=180) as res: raw=json.load(res)['candidates'][0]['content']['parts'][-1]['text']
+                  return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
+              esc=html.escape
+              for attempt in range(2):
+                  obj=generate(prompt)
+                  parts=obj['parts']
+                  count=sum(len((' '.join(p['paragraphs'])+' '+p['heading']).split()) for p in parts)
+                  if 1500<=count<=1760 and len(parts)>=4: break
+                  prompt+=f' Previous length {count} words. Adjust by factor {1650/max(count,1):.2f}.'
+              check(1500<=count<=1760 and len(parts)>=4,'Length check failed')
+              headline='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' if birthday else obj['title'].strip()
+              slug=re.sub('[^a-z0-9]+','-',headline.lower())[:86].strip('-')+'.html'
+              check(len(slug)>10 and slug not in b,'Duplicate')
+              desc=(notice+' · ' if story else '')+obj['summary']
+              portrait=re.search('src="(data:image/webp;base64,[^"]+)" alt="Bharti Syal"',Path('index.html').read_text())[1]
+              def visual(i,p):
+                  lines=textwrap.wrap(p['tip'],28)[:5]
+                  color=['#883854','#245a56'][i]
+                  pic=portrait
+                  if story:
+                      pic='data:image/jpeg;base64,'+base64.b64encode(Path(f'assets/images/yaadein-0{2+i}.jpg').read_bytes()).decode()
+                  art=f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490"><rect width="900" height="490" fill="#fff1e5"/><image href="{pic}" width="360" height="490" preserveAspectRatio="xMidYMid slice"/><rect x="388" y="48" width="484" height="394" rx="24" fill="white"/><g fill="{color}" font-family="sans-serif"><text x="408" y="115" font-size="23">IELTS JOURNAL · 0{i+1}</text>'
+                  for k,line in enumerate(lines): art+=f'<text x="408" y="{184+k*46}" font-size="26" textLength="{min(435,len(line)*14)}" lengthAdjust="spacingAndGlyphs">{esc(line)}</text>'
+                  return '<figure style="margin:24px 0"><img style="width:100%;height:auto" alt="'+esc(p['tip'])+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'"></figure>'
+              toc=body=''
+              for i,p in enumerate(parts):
+                  h=esc(p['heading'])
+                  toc+=f'<a href="#part{i}"><small>{i+1}</small>{h}</a>'
+                  body+=f'<h2 id="part{i}">{h}</h2>'+''.join('<p>'+esc(q)+'</p>' for q in p['paragraphs'])
+                  if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
+              template=Path('business-english-quotation-kd-creations-ludhiana.html').read_text()
+              meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'mainEntityOfPage':root+slug,'wordCount':count}
+              head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{root}{slug}"><meta property="og:title" content="{esc(headline)}"><meta property="og:url" content="{root}{slug}"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
+              article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0].replace('/ Preparation','/ Stories' if story else '/ Preparation')
+              article+=f'<header><div class="intro"><div class="tag">{notice or "English practice"}</div><h1>{esc(headline)}</h1><p>{esc(desc)}</p><time datetime="{target}">{tag}</time></div>'+template[template.index('<svg class="art"'):template.index('<div class="toc">')]
+              article+='<div class="toc">'+toc+'</div></details></aside><article>'+body+template[template.index('</article>'):]
+              folder=Path('.github/queue')/slot
+              folder.mkdir(parents=True,exist_ok=True)
+              src=folder/slug
+              src.write_text(article)
+              items=[src]
           check(len(items)==1,'Expected one article')
           src=items[0]
           name=src.name
@@ -69,7 +134,7 @@ jobs:
           words=len(re.sub('<[^>]+>',' ',body).split())
           check(birthday or 1500<=words<=1800,'Article length')
           imgs=set(re.findall('<img [^>]*src="([^"]+)"',body))
-          check(len(imgs)>=2 and all(x.startswith('data:image/webp;base64,') or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
+          check(len(imgs)>=2 and all(x.startswith(('data:image/webp;base64,','data:image/svg+xml;base64,')) or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
           if birthday:
               check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Ek kalpanik prem-patra, Mangat ke janamdin ke liye' in page,'Birthday only')
           elif seq>264:
@@ -118,7 +183,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A -- blog.html sitemap.xml "$NAME" .github/queue
+          git add -- blog.html sitemap.xml "$NAME"
+          git add -u -- .github/queue/ || true
           git commit -m "Publish $NAME"
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
