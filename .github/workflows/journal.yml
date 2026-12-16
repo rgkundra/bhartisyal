@@ -152,7 +152,7 @@ jobs:
                   toc+=f'<a href="#part{i}"><small>{i+1}</small>{h}</a>'
                   body+=f'<h2 id="part{i}">{h}</h2>'+''.join('<p>'+esc(q)+'</p>' for q in p['paragraphs'])
                   if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
-              template=Path('business-english-quotation-kd-creations-ludhiana.html').read_text()
+              template=Path('ielts-coaching-mohali-demo-class.html').read_text()
               meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count}
               head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}"><meta name="author" content="Bharti Syal"><link rel="canonical" href="{root}{slug}"><meta property="og:type" content="article"><meta property="og:title" content="{esc(headline)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{root}{slug}"><meta property="og:image" content="{root}og-cover.jpg"><meta property="og:image:alt" content="Bharti Syal IELTS Journal"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(headline)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{root}og-cover.jpg"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
               article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0].replace('/ Preparation','/ Stories' if story else '/ Preparation')
