@@ -1,8 +1,8 @@
 name: IELTS Journal publisher
 on:
   schedule:
-    - cron: '30 1,5,9,13,17 * * *'
-    - cron: '42,54 1,5,9,13,17 * * *'
+    - cron: '30 1,3,5,9,13,17 * * *'
+    - cron: '42,54 1,3,5,9,13,17 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -32,7 +32,7 @@ jobs:
           from zoneinfo import ZoneInfo
           now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
           day=now.date().isoformat()
-          hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
+          hour=max((h for h in (7,9,11,15,19,23) if h<=now.hour),default=0)
           birthday=day=='2026-12-26'
           slot=f'{day}-{hour:02}'
           blog=Path('blog.html')
@@ -53,8 +53,8 @@ jobs:
           seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
           story=birthday or seq%11==0
           if seq>264 and not birthday:
-              if hour not in (7,15,23) or f'<!-- archive completed {day} -->' in b:
-                  print('Regular schedule: 07:00, 15:00, 23:00 IST from the next day')
+              if hour not in (7,9,15,23) or f'<!-- archive completed {day} -->' in b:
+                  print('Regular schedule: 07:00, 09:00, 15:00, 23:00 IST from the next day')
                   quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
           if not items:
