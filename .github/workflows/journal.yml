@@ -63,7 +63,7 @@ jobs:
               key=os.getenv('JOURNAL_KEY')
               check(key,'Missing IELTS_GEMINI_KEY')
               start=dt.date(2024,5,10)
-              used=[when(m) for m in cards]
+              used=[when(m) for m in cards if 'Archive ·' in m[0]]
               target=now.date()
               if seq<=264 and not birthday:
                   for w in range(136):
@@ -194,7 +194,7 @@ jobs:
               check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
               start=dt.date(2024,5,10)
               week=(parsed-start).days//7
-              dates=[when(m) for m in cards]
+              dates=[when(m) for m in cards if 'Archive ·' in m[0]]
               check(week>=0 and stamp<='2026-12-15' and stamp not in dates and sum((dt.date.fromisoformat(d)-start).days//7==week for d in dates)<2,'Archive week full or invalid')
           group='Stories' if story else 'Preparation'
           copy=f'<div class="copy"><div class="meta"><b>{group}</b>{date[0]}</div><h2><a href="{name}">{html.escape(title)}</a></h2><p>{html.escape(data["description"])}</p><span class="go">Read more ↗</span></div></article>'
