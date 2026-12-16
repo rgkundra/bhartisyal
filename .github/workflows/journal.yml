@@ -247,6 +247,53 @@ jobs:
             fi
           done
           exit 1
+      - name: Retry Pages deployment for an already-published slot
+        if: always() && steps.prepare.outputs.name == '' && (github.event_name == 'schedule' || inputs.publish)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          slot="$(python3 - <<'PY'
+          import datetime as dt
+          from zoneinfo import ZoneInfo
+          now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
+          hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
+          print(f'{now.date().isoformat()}-{hour:02}')
+          PY
+          )"
+          name="$(python3 - "$slot" <<'PY'
+          import re,sys
+          from pathlib import Path
+          slot=sys.argv[1]
+          blog=Path('blog.html').read_text()
+          match=re.search(r'<!-- Archive project sequence [0-9]+ \\| '+re.escape(slot)+r' IST \\| ([a-z0-9-]+\\.html) -->',blog)
+          if match:
+              print(match.group(1))
+          elif slot=='2026-12-26-23' and f'<!-- slot {slot} -->' in blog:
+              print('tumhare-birthday-se-ek-ghanta-pehle-mangat.html')
+          PY
+          )"
+          if [ -z "$name" ]; then
+            echo "No already-published slot needs deployment recovery."
+            exit 0
+          fi
+          base=https://rgkundra.github.io/bhartisyal
+          if curl -fsS "$base/$name?v=$GITHUB_RUN_ID" -o /tmp/page && grep -Fq "$name" /tmp/page &&
+             curl -fsS "$base/blog.html?v=$GITHUB_RUN_ID" -o /tmp/list && grep -Fq "$name" /tmp/list &&
+             curl -fsS "$base/sitemap.xml?v=$GITHUB_RUN_ID" -o /tmp/map && grep -Fq "$name" /tmp/map; then
+            echo "$base/$name" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for i in {1..24}; do
+            sleep 15
+            if curl -fsS "$base/$name?v=$GITHUB_RUN_ID" -o /tmp/page && grep -Fq "$name" /tmp/page &&
+               curl -fsS "$base/blog.html?v=$GITHUB_RUN_ID" -o /tmp/list && grep -Fq "$name" /tmp/list &&
+               curl -fsS "$base/sitemap.xml?v=$GITHUB_RUN_ID" -o /tmp/map && grep -Fq "$name" /tmp/map; then
+              echo "$base/$name" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          exit 1
       - name: Notify on failed publication
         if: failure()
         env:
