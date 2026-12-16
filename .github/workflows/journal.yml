@@ -83,8 +83,8 @@ jobs:
               if seq==2 and not birthday:
                   prompt+=' Override topic and section count: IELTS Speaking Part 1: 50 Common Questions and Sample Answers. Exactly 10 sections each with five numbered question and answer pairs, each pair in one paragraph, 31 words per pair. Original practice material only.'
               def generate(p):
-                  payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'minimal'}}}
-                  req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
+                  payload={'contents':[{'parts':[{'text':p}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':10000,'thinkingConfig':{'thinkingLevel':'MINIMAL'}}}
+                  req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':key})
                   import time
                   for trial in range(3):
                       try:
