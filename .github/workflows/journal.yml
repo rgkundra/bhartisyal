@@ -265,7 +265,7 @@ jobs:
           from pathlib import Path
           slot=sys.argv[1]
           blog=Path('blog.html').read_text()
-          match=re.search(r'<!-- Archive project sequence [0-9]+ \\| '+re.escape(slot)+r' IST \\| ([a-z0-9-]+\\.html) -->',blog)
+          match=re.search(r'<!-- Archive project sequence [0-9]+ \| '+re.escape(slot)+r' IST \| ([a-z0-9-]+\.html) -->',blog)
           if match:
               print(match.group(1))
           elif slot=='2026-12-26-23' and f'<!-- slot {slot} -->' in blog:
