@@ -255,4 +255,4 @@ let index=-1;targets.forEach((el,i)=>{if(el.getBoundingClientRect().top<=120)ind
 links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
 }
 addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
-</script></body></html>
+</script><script defer src="visitor-analytics.js"></script></body></html>
