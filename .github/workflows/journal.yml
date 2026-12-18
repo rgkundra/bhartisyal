@@ -124,14 +124,38 @@ jobs:
                           target=next(d for d in dates if d.isoformat() not in used and d<=dt.date(2026,12,15))
                           break
               tag=('Archive · ' if seq<=264 and not birthday else '')+target.strftime('%-d %B %Y')
-              topic=['IELTS Speaking practice','IELTS Writing Task 2 examples','IELTS Reading strategies','IELTS Listening practice','Spoken English pronunciation','Everyday English grammar','IELTS Band 7 vocabulary','Interview English','English speaking confidence'][seq%9]
-              city=['Mohali Phase 7 Sector 61','Chandigarh','Panchkula','Ludhiana','Punjab','Noida','Faridabad','Haryana','New Delhi'][seq%9]
+              topic_pool=[
+                  ('IELTS Speaking Part 1','how to give natural answers without memorising scripts'),
+                  ('IELTS Speaking Part 2','how to tell a coherent story using cue card notes'),
+                  ('IELTS Speaking Part 3','how to compare opinions with reasons and examples'),
+                  ('IELTS Academic Writing Task 1','how to compare figures accurately without listing every value'),
+                  ('IELTS Writing Task 2','how to write a focused thesis and develop one clear argument'),
+                  ('IELTS Reading','how to find evidence for matching information questions'),
+                  ('IELTS Listening','how to follow speakers when they correct an earlier detail'),
+                  ('Spoken English','how to ask polite follow-up questions in everyday conversation'),
+                  ('English pronunciation','how to practise word stress and clear sentence rhythm'),
+                  ('English grammar','how to choose present perfect or past simple in conversation'),
+                  ('Business English','how to write a professional follow-up email with a clear request'),
+                  ('English vocabulary','how to learn useful collocations through realistic examples'),
+                  ('IELTS Academic Writing Task 1','how to describe an unfamiliar process diagram clearly'),
+                  ('IELTS Writing Task 2','how to discuss both views without losing your own position'),
+                  ('IELTS Reading','how to solve sentence completion questions with context'),
+                  ('IELTS Listening','how to predict the type of answer before hearing a recording'),
+                  ('Spoken English','how to politely ask for clarification in a workplace conversation'),
+                  ('Interview English','how to explain a project or achievement with a specific example'),
+                  ('IELTS preparation','how to keep an error log and plan effective mock-test reviews'),
+                  ('Spoken English','how to build confidence using a short daily recording exercise')]
+              topic,learner_question=topic_pool[(seq-1)%len(topic_pool)]
+              city=['Mohali Phase 7 Sector 61','Chandigarh','Mohali Phase 7 Sector 61','Panchkula','Ludhiana','Mohali Phase 7 Sector 61','Punjab','Noida','Faridabad','Ambala','New Delhi','Karnal','Mohali Phase 7 Sector 61','Panipat','Gurugram','Mohali Phase 7 Sector 61'][(seq-1)%16]
               notice=''
-              keyword=['IELTS Coaching in Mohali','IELTS Coaching Phase 7 Sector 61','IELTS Expert Bharti Syal','Spoken English Classes in Mohali','IELTS Speaking Practice','IELTS Writing Task 2','IELTS Reading and Listening','English Speaking Course','IELTS Band 7 and 8 Preparation'][(seq-1)%9]
-              prompt=f'Original evergreen English lesson for adults on a narrow learner question about {topic}, with an everyday example in {city}. Naturally use the relevant keyword phrase "{keyword}" once only if it fits; do not force it. Use a professional, natural tone. Answer directly, then practical examples, exercises, common errors, model answers, a short quiz with answer key and useful FAQs. Avoid changing exam facts, guarantees or invented claims. If an official exam rule or format is relevant, do not guess; direct readers to verify it on the official IELTS website. Avoid these recent slugs: '+str([x for x in re.findall('href="([a-z0-9-]+).html"',b) if not any(y in x for y in ('bharti','mangat','kundra'))][:30])
+              keyword_pool=['IELTS coaching in Mohali','IELTS coaching Phase 7 Sector 61','IELTS Expert Bharti Syal','Spoken English classes in Mohali','spoken English classes with Bharti Syal','IELTS speaking practice','IELTS writing practice','IELTS reading practice','IELTS listening practice']
+              recent_titles=[html.unescape(x) for x in re.findall(r'<h2><a href="[^"]+">([^<]+)</a>',b)]
+              prompt=f'Write an original people-first English lesson for adults about {topic}, specifically {learner_question}. Choose a narrower fresh learner question if the topic overlaps an existing title below. Answer it immediately in the opening. Write a unique accurate title containing the main learner query and a short standalone summary (roughly 130–160 characters). Use a natural primary phrase in the title and opening, supporting terms only when relevant. Approved service and brand phrases, not mandatory: {keyword_pool}. Never keyword-stuff, claim to be the best, invent reviews, fees, demand, success rates, exam predictions or ranking promises. Use one natural example in {city} if appropriate; Mohali Phase 7 Sector 61 is the primary service location, not a claim of branches elsewhere. Mention Bharti Syal or IELTS Expert Bharti Syal naturally where relevant; do not force Mangat or romantic story names into unrelated lessons. Focus on practical examples, why they work, an original exercise and answer key, common mistakes, a mini quiz or useful reusable template and a short practice challenge. Do not copy or invent official IELTS questions. Use evergreen guidance, avoid unverified changing rules and refer to official IELTS resources for test facts. Write specific meaningful section headings, no repetitive padding. Existing published titles to avoid duplicating: '+str(recent_titles)
               if story:
                   notice='Ek kalpanik prem-patra, Mangat ke janamdin ke liye' if birthday else 'Bharti aur Mangat ki ek kalpanik prem kahani'
-                  prompt='Fiction in Roman Hinglish about two fictional adults FEMALE and MALE. Use these exact placeholder names. Warm tender romantic moments, original shayari, regret over unintended hurt, no allegations or real claims. '+('Imagined first person birthday letter one hour before midnight with English class motif, wish him happy birthday.' if birthday else 'Third person story set around '+['coffee','a road trip','a gurdwara visit','shopping','a church visit','a lakeside walk'][seq%6]+'. Alternate who pays for coffee.')
+                  story_settings=['coffee outing in a quiet cafe','a road trip with a scenic pause','a respectful gurdwara visit','shopping for a small thoughtful gift','a respectful church visit','a lakeside walk','a rainy afternoon near an English classroom','a bookstore visit and shared tea','a winter evening stroll','a picnic with a handwritten note','a visit to a local art exhibition','an imagined reunion at a cafe']
+                  scene=story_settings[((seq//11)-1)%len(story_settings)]
+                  prompt='Write a clearly fictional romantic story in natural Roman Hinglish about two fictional adults FEMALE and MALE; use these exact placeholder names. Choose an original title and a concise summary that describes the fictional scene. Include affectionate but respectful dialogue, small caring gestures, humour, sensory details and one fresh original shayari, a tender beginning, emotionally meaningful development and a hopeful restrained ending. Use a fresh motif rather than repeating previously published plots. Any regret, longing, separation or affection belongs only to these fictional characters; never present it as the real feelings, diary, confession or statement of either actual person, and never allege threats or wrongdoing by any relative. Respect consent, privacy and personal autonomy. '+('Primarily celebratory imagined birthday letter, one hour before midnight, with English-class motif; wish him happy birthday without making any real-world claim.' if birthday else 'Write in third person with imagined setting: '+scene+'. Vary who pays for an outing, alternating between the characters where relevant.')+' Existing titles to avoid repeating: '+str([x for x in recent_titles if 'Mangat' in x])
               prompt+=' Return JSON only { "title":"...", "summary":"...", "parts":[{"heading":"...", "paragraphs":["..."], "tip":"short 12 word takeaway"}] }. Write 8 sections each with 200 words of prose across 3 paragraphs, 1600 words total. Plain text, no markup. Unique theme number '+str(seq)
               if seq==2 and not birthday:
                   prompt+=' Override topic and section count: IELTS Speaking Part 1: 50 Common Questions and Sample Answers. Exactly 10 sections each with five numbered question and answer pairs, each pair in one paragraph, 31 words per pair. Original practice material only.'
@@ -197,16 +221,21 @@ jobs:
                       pic='data:image/jpeg;base64,'+base64.b64encode(Path(f'assets/images/yaadein-0{2+i}.jpg').read_bytes()).decode()
                   art=f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490"><rect width="900" height="490" fill="#fff1e5"/><image href="{pic}" width="360" height="490" preserveAspectRatio="xMidYMid slice"/><rect x="388" y="48" width="484" height="394" rx="24" fill="white"/><g fill="{color}" font-family="sans-serif"><text x="408" y="115" font-size="23">IELTS JOURNAL · 0{i+1}</text>'
                   for k,line in enumerate(lines): art+=f'<text x="408" y="{184+k*46}" font-size="26" textLength="{min(435,len(line)*14)}" lengthAdjust="spacingAndGlyphs">{esc(line)}</text>'
-                  return '<figure style="margin:24px 0"><img style="width:100%;height:auto" alt="'+esc(p['tip'])+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'"></figure>'
+                  alt=('Illustrative portrait composition for fictional scene: ' if story else 'Bharti Syal portrait beside a lesson board: ')+p['heading']+' — '+p['tip']
+                  caption='<figcaption>Illustrative photo composition for a fictional story; not a photograph of the imagined event.</figcaption>' if story else ''
+                  return '<figure style="margin:24px 0"><img style="width:100%;height:auto" loading="lazy" decoding="async" alt="'+esc(alt)+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'">'+caption+'</figure>'
               toc=body=''
               for i,p in enumerate(parts):
                   h=esc(p['heading'])
                   toc+=f'<a href="#part{i}"><small>{i+1}</small>{h}</a>'
                   body+=f'<h2 id="part{i}">{h}</h2>'+''.join('<p>'+esc(q)+'</p>' for q in p['paragraphs'])
+                  if birthday: body=body.replace(f'<h2 id="part{i}">{h}</h2>',f'<h2 id="part{i}">{h}</h2><p><em>Kalpanik prem-patra — imagined voice.</em></p>',1)
                   if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
+              if not story:
+                  body+='<p>For official test guidance, visit <a href="https://ielts.org/take-a-test/preparation-resources">IELTS preparation resources</a>. Explore our <a href="ielts-coaching-mohali-demo-class.html">IELTS coaching demo-class guide in Mohali</a> or <a href="blog.html">more English practice lessons</a>.</p>'
               template=Path('ielts-coaching-mohali-demo-class.html').read_text()
-              meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count}
-              author_meta='' if story else '<meta name="author" content="Bharti Syal">'
+              meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count,'inLanguage':'hi-Latn' if story else 'en-IN','publisher':{'@type':'Organization','name':'IELTS Journal'}}
+              author_meta='<meta name="author" content="IELTS Journal">'
               head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}">{author_meta}<link rel="canonical" href="{root}{slug}"><meta property="og:type" content="article"><meta property="og:title" content="{esc(headline)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{root}{slug}"><meta property="og:image" content="{root}og-cover.jpg"><meta property="og:image:alt" content="Bharti Syal IELTS Journal"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(headline)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{root}og-cover.jpg"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
               article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0].replace('/ Preparation','/ Stories' if story else '/ Preparation')
               article+=f'<header><div class="intro"><div class="tag">{notice or "English practice"}</div><h1>{esc(headline)}</h1><p>{esc(desc)}</p><time datetime="{target}">{tag}</time></div>'+template[template.index('<svg class="art"'):template.index('<div class="toc">')]
