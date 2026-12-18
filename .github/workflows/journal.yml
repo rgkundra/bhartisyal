@@ -13,6 +13,10 @@ on:
         type: boolean
         description: Publish current IST slot if missing
         default: false
+      extra_09:
+        type: boolean
+        description: Publish the one-off 18 December 09 IST archive slot
+        default: false
 permissions:
   contents: write
   pages: write
@@ -31,6 +35,7 @@ jobs:
         env:
           JOURNAL_KEY: ${{ secrets.IELTS_GEMINI_KEY }}
           JOURNAL_SCHEDULE: ${{ github.event.schedule }}
+          JOURNAL_EXTRA_09: ${{ inputs.extra_09 }}
         run: |
           python3 - <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
@@ -40,7 +45,12 @@ jobs:
           day=now.date().isoformat()
           schedule=os.environ.get('JOURNAL_SCHEDULE','').split()
           scheduled_hours={'1':7,'5':11,'9':15,'13':19,'17':23}
-          if len(schedule)==5 and schedule[1] in scheduled_hours:
+          extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
+          if extra09:
+              if day!='2026-12-18' or now.hour<9: quit()
+              hour=9
+              slot_date=now.date()
+          elif len(schedule)==5 and schedule[1] in scheduled_hours:
               hour=scheduled_hours[schedule[1]]
               slot_date=now.date()-dt.timedelta(days=int(now.hour<hour))
           else:
@@ -82,10 +92,14 @@ jobs:
                   published_article=Path(published_slug)
                   if published_article.is_file() and re.search(r'"datePublished"\s*:\s*"'+re.escape(day)+r'"',published_article.read_text()):
                       published_today+=1
-              if published_today>=(3 if seq>264 else 5):
+              # The owner requested one additional archive post on 18 December only.
+              limit=3 if seq>264 else 5
+              if day=='2026-12-18' and (extra09 or '<!-- slot 2026-12-18-09 -->' in b): limit+=1
+              if published_today>=limit:
                   print('Daily publication limit reached',day,published_today)
                   quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
+          if extra09 and not items: quit()
           if not items:
               import urllib.request,base64,textwrap
               key=os.getenv('JOURNAL_KEY')
