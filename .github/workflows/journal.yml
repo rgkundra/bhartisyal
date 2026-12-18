@@ -1,8 +1,12 @@
 name: IELTS Journal publisher
 on:
   schedule:
-    - cron: '30 1,5,9,13,17 * * *'
-    - cron: '42,54 1,5,9,13,17 * * *'
+    # Give each IST slot a distinct schedule so delayed jobs retain the intended hour.
+    - cron: '30,42,54 1 * * *'
+    - cron: '30,42,54 5 * * *'
+    - cron: '30,42,54 9 * * *'
+    - cron: '30,42,54 13 * * *'
+    - cron: '30,42,54 17 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -26,6 +30,7 @@ jobs:
       - id: prepare
         env:
           JOURNAL_KEY: ${{ secrets.IELTS_GEMINI_KEY }}
+          JOURNAL_SCHEDULE: ${{ github.event.schedule }}
         run: |
           python3 - <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
@@ -33,9 +38,19 @@ jobs:
           from zoneinfo import ZoneInfo
           now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
           day=now.date().isoformat()
-          hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
-          birthday=day=='2026-12-26'
-          slot=f'{day}-{hour:02}'
+          schedule=os.environ.get('JOURNAL_SCHEDULE','').split()
+          scheduled_hours={'1':7,'5':11,'9':15,'13':19,'17':23}
+          if len(schedule)==5 and schedule[1] in scheduled_hours:
+              hour=scheduled_hours[schedule[1]]
+              slot_date=now.date()-dt.timedelta(days=int(now.hour<hour))
+          else:
+              # Manual dispatch continues to target the current IST slot.
+              hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
+              slot_date=now.date()
+          slot_day=slot_date.isoformat()
+          birthday=slot_day=='2026-12-26'
+          slot=f'{slot_day}-{hour:02}'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: print(f'slot={slot}',file=f)
           blog=Path('blog.html')
           b=blog.read_text()
           root='https://rgkundra.github.io/bhartisyal/'
@@ -50,12 +65,25 @@ jobs:
           check(cards and all(when(x)>=when(y) for x,y in zip(cards,cards[1:])), 'Check listing order')
           check(root+'blog.html' in entries and 'Search articles' in b,'Check sitemap or search')
           print('IST',slot,'Articles',len(cards),'Listing checks passed')
-          if not hour or birthday and hour!=23 or f'<!-- slot {slot} -->' in b: quit()
+          if not hour or f'<!-- slot {slot} -->' in b: quit()
+          # A delayed regular run may not publish on the special birthday day.
+          if (day=='2026-12-26' or birthday) and not (birthday and day==slot_day and hour==23): quit()
           seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
           story=birthday or seq%11==0
           if seq>264 and not birthday:
               if hour not in (7,15,23) or f'<!-- archive completed {day} -->' in b:
-                  print('Regular schedule: 07:00, 09:00, 15:00, 23:00 IST from the next day')
+                  print('Regular schedule: 07:00, 15:00, 23:00 IST from the next day')
+                  quit()
+          if not birthday:
+              # Count actual publications today, including delayed runs, before consuming a slot.
+              published_slugs=set(re.findall(r'<!-- Archive project sequence [0-9]+ \| [^|]+ \| ([a-z0-9-]+\.html) -->',b))
+              published_today=0
+              for published_slug in published_slugs:
+                  published_article=Path(published_slug)
+                  if published_article.is_file() and re.search(r'"datePublished"\s*:\s*"'+re.escape(day)+r'"',published_article.read_text()):
+                      published_today+=1
+              if published_today>=(3 if seq>264 else 5):
+                  print('Daily publication limit reached',day,published_today)
                   quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
           if not items:
@@ -154,7 +182,8 @@ jobs:
                   if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
               template=Path('ielts-coaching-mohali-demo-class.html').read_text()
               meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count}
-              head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}"><meta name="author" content="Bharti Syal"><link rel="canonical" href="{root}{slug}"><meta property="og:type" content="article"><meta property="og:title" content="{esc(headline)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{root}{slug}"><meta property="og:image" content="{root}og-cover.jpg"><meta property="og:image:alt" content="Bharti Syal IELTS Journal"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(headline)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{root}og-cover.jpg"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
+              author_meta='' if story else '<meta name="author" content="Bharti Syal">'
+              head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}">{author_meta}<link rel="canonical" href="{root}{slug}"><meta property="og:type" content="article"><meta property="og:title" content="{esc(headline)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{root}{slug}"><meta property="og:image" content="{root}og-cover.jpg"><meta property="og:image:alt" content="Bharti Syal IELTS Journal"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(headline)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{root}og-cover.jpg"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
               article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0].replace('/ Preparation','/ Stories' if story else '/ Preparation')
               article+=f'<header><div class="intro"><div class="tag">{notice or "English practice"}</div><h1>{esc(headline)}</h1><p>{esc(desc)}</p><time datetime="{target}">{tag}</time></div>'+template[template.index('<svg class="art"'):template.index('<div class="toc">')]
               article+='<div class="toc">'+toc+'</div></details></aside><article>'+body+template[template.index('</article>'):]
@@ -170,7 +199,18 @@ jobs:
           page=src.read_text()
           page=re.sub(r'<img\b(?![^>]*\stitle\s*=)', '<img title="Bharti Syal &amp; Mangat"', page, flags=re.I)
           src.write_text(page)
-          data=json.loads(re.search('<script type="application/ld[+]json">(.*?)</script>',page,re.S)[1])
+          schema_match=re.search('<script type="application/ld[+]json">(.*?)</script>',page,re.S)
+          data=json.loads(schema_match[1])
+          # A queued draft can be released on a later day; retain the scheduled marker and archive date.
+          if day!=slot_day and data.get('datePublished')==slot_day and not birthday:
+              data['datePublished']=day
+              data['dateModified']=day
+              page=page[:schema_match.start(1)]+json.dumps(data,ensure_ascii=False).replace('<','&lt;')+page[schema_match.end(1):]
+              if seq>264:
+                  old_label=slot_date.strftime('%-d %B %Y')
+                  new_label=now.date().strftime('%-d %B %Y')
+                  page=page.replace(f'<time datetime="{slot_day}">{old_label}</time>',f'<time datetime="{day}">{new_label}</time>')
+              src.write_text(page)
           title=data['headline']
           check(data['datePublished']==day and data['mainEntityOfPage']==root+name and f'rel="canonical" href="{root}{name}"' in page,'Metadata mismatch')
           check(html.escape(title) not in b and 'href="blog.html"' in page,'Duplicate or missing navigation')
@@ -251,15 +291,13 @@ jobs:
         if: always() && steps.prepare.outputs.name == '' && (github.event_name == 'schedule' || inputs.publish)
         env:
           GH_TOKEN: ${{ github.token }}
+          JOURNAL_SLOT: ${{ steps.prepare.outputs.slot }}
         run: |
-          slot="$(python3 - <<'PY'
-          import datetime as dt
-          from zoneinfo import ZoneInfo
-          now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
-          hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
-          print(f'{now.date().isoformat()}-{hour:02}')
-          PY
-          )"
+          slot="$JOURNAL_SLOT"
+          if [ -z "$slot" ]; then
+            echo "No selected slot needs deployment recovery."
+            exit 0
+          fi
           name="$(python3 - "$slot" <<'PY'
           import re,sys
           from pathlib import Path
