@@ -17,6 +17,10 @@ on:
         type: boolean
         description: Publish the one-off 18 December 09 IST archive slot
         default: false
+      backfill_11:
+        type: boolean
+        description: Publish missing 18 December 11 IST archive slot
+        default: false
 permissions:
   contents: write
   pages: write
@@ -36,6 +40,7 @@ jobs:
           JOURNAL_KEY: ${{ secrets.IELTS_GEMINI_KEY }}
           JOURNAL_SCHEDULE: ${{ github.event.schedule }}
           JOURNAL_EXTRA_09: ${{ inputs.extra_09 }}
+          JOURNAL_BACKFILL_11: ${{ inputs.backfill_11 }}
         run: |
           python3 - <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
@@ -46,7 +51,12 @@ jobs:
           schedule=os.environ.get('JOURNAL_SCHEDULE','').split()
           scheduled_hours={'1':7,'5':11,'9':15,'13':19,'17':23}
           extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
-          if extra09:
+          backfill11=os.environ.get('JOURNAL_BACKFILL_11','').lower()=='true'
+          if backfill11:
+              if day!='2026-12-18' or now.hour<11 or extra09: quit()
+              hour=11
+              slot_date=now.date()
+          elif extra09:
               if day!='2026-12-18' or now.hour<9: quit()
               hour=9
               slot_date=now.date()
@@ -99,7 +109,7 @@ jobs:
                   print('Daily publication limit reached',day,published_today)
                   quit()
           items=list((Path('.github/queue')/slot).glob('*.html'))
-          if extra09 and not items: quit()
+          if (extra09 or backfill11) and not items: quit()
           if not items:
               import urllib.request,base64,textwrap
               key=os.getenv('JOURNAL_KEY')
