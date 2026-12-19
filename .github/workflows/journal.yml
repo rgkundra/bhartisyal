@@ -22,6 +22,10 @@ on:
         type: boolean
         description: Publish missing 18 December 11 IST archive slot
         default: false
+      early_13:
+        type: boolean
+        description: Publish the 19 December 1 PM slot early (one time)
+        default: false
 permissions:
   contents: write
   pages: write
@@ -42,6 +46,7 @@ jobs:
           JOURNAL_SCHEDULE: ${{ github.event.schedule }}
           JOURNAL_EXTRA_09: ${{ inputs.extra_09 }}
           JOURNAL_BACKFILL_11: ${{ inputs.backfill_11 }}
+          JOURNAL_EARLY_13: ${{ inputs.early_13 }}
         run: |
           python3 - <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
@@ -53,7 +58,12 @@ jobs:
           scheduled_hours={'4':10,'7':13,'10':16,'13':19,'15':21,'17':23}
           extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
           backfill11=os.environ.get('JOURNAL_BACKFILL_11','').lower()=='true'
-          if backfill11:
+          early13=os.environ.get('JOURNAL_EARLY_13','').lower()=='true'
+          if early13:
+              if day!='2026-12-19' or now.hour<10 or now.hour>=13 or extra09 or backfill11: quit()
+              hour=13
+              slot_date=now.date()
+          elif backfill11:
               if day!='2026-12-18' or now.hour<11 or extra09: quit()
               hour=11
               slot_date=now.date()
@@ -322,7 +332,7 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: print(f'name={name}',file=f)
           print(title,words,stamp,root+name)
           PY
-      - if: steps.prepare.outputs.name != '' && (github.event_name == 'schedule' || inputs.publish)
+      - if: steps.prepare.outputs.name != '' && (github.event_name == 'schedule' || inputs.publish || inputs.early_13)
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ steps.prepare.outputs.name }}
@@ -346,7 +356,7 @@ jobs:
           done
           exit 1
       - name: Retry Pages deployment for an already-published slot
-        if: always() && steps.prepare.outputs.name == '' && (github.event_name == 'schedule' || inputs.publish)
+        if: always() && steps.prepare.outputs.name == '' && (github.event_name == 'schedule' || inputs.publish || inputs.early_13)
         env:
           GH_TOKEN: ${{ github.token }}
           JOURNAL_SLOT: ${{ steps.prepare.outputs.slot }}
