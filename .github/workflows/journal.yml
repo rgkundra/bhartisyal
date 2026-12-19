@@ -2,11 +2,12 @@ name: IELTS Journal publisher
 on:
   schedule:
     # Give each IST slot a distinct schedule so delayed jobs retain the intended hour.
-    - cron: '30,42,54 1 * * *'
-    - cron: '30,42,54 5 * * *'
-    - cron: '30,42,54 9 * * *'
-    - cron: '30,42,54 13 * * *'
-    - cron: '30,42,54 17 * * *'
+    - cron: '30,42,54 4 * * *'  # 10 AM IST
+    - cron: '30,42,54 7 * * *'  # 1 PM IST
+    - cron: '30,42,54 10 * * *' # 4 PM IST
+    - cron: '30,42,54 13 * * *' # 7 PM IST
+    - cron: '30,42,54 15 * * *' # 9 PM IST
+    - cron: '30,42 17 26 12 *' # Birthday special only
   workflow_dispatch:
     inputs:
       publish:
@@ -49,7 +50,7 @@ jobs:
           now=dt.datetime.now(ZoneInfo('Asia/Kolkata'))
           day=now.date().isoformat()
           schedule=os.environ.get('JOURNAL_SCHEDULE','').split()
-          scheduled_hours={'1':7,'5':11,'9':15,'13':19,'17':23}
+          scheduled_hours={'4':10,'7':13,'10':16,'13':19,'15':21,'17':23}
           extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
           backfill11=os.environ.get('JOURNAL_BACKFILL_11','').lower()=='true'
           if backfill11:
@@ -65,7 +66,8 @@ jobs:
               slot_date=now.date()-dt.timedelta(days=int(now.hour<hour))
           else:
               # Manual dispatch continues to target the current IST slot.
-              hour=max((h for h in (7,11,15,19,23) if h<=now.hour),default=0)
+              hours=(23,) if day=='2026-12-26' else (10,13,16,19,21)
+              hour=max((h for h in hours if h<=now.hour),default=0)
               slot_date=now.date()
           slot_day=slot_date.isoformat()
           birthday=slot_day=='2026-12-26'
@@ -86,13 +88,16 @@ jobs:
           check(root+'blog.html' in entries and 'Search articles' in b,'Check sitemap or search')
           print('IST',slot,'Articles',len(cards),'Listing checks passed')
           if not hour or f'<!-- slot {slot} -->' in b: quit()
+          # On the transition day, the already published 7 AM article is the first of five.
+          if slot=='2026-12-19-10' and '<!-- slot 2026-12-19-07 -->' in b:
+              print('Transition: first slot already fulfilled at 07 IST'); quit()
           # A delayed regular run may not publish on the special birthday day.
           if (day=='2026-12-26' or birthday) and not (birthday and day==slot_day and hour==23): quit()
           seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
           story=birthday or seq%11==0
           if seq>264 and not birthday:
-              if hour not in (7,15,23) or f'<!-- archive completed {day} -->' in b:
-                  print('Regular schedule: 07:00, 15:00, 23:00 IST from the next day')
+              if hour not in (10,16,21) or f'<!-- archive completed {day} -->' in b:
+                  print('Regular schedule: 10:00, 16:00, 21:00 IST from the next day')
                   quit()
           if not birthday:
               # Count actual publications today, including delayed runs, before consuming a slot.
