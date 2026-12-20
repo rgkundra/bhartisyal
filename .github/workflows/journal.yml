@@ -167,9 +167,12 @@ jobs:
               recent_titles=[html.unescape(x) for x in re.findall(r'<h2><a href="[^"]+">([^<]+)</a>',b)]
               prompt=f'Write an original people-first English lesson for adults about {topic}, specifically {learner_question}. Choose a narrower fresh learner question if the topic overlaps an existing title below. Answer it immediately in the opening. Write a unique accurate title containing the main learner query and a short standalone summary (roughly 130–160 characters). Use a natural primary phrase in the title and opening, supporting terms only when relevant. Approved service and brand phrases, not mandatory: {keyword_pool}. Never keyword-stuff, claim to be the best, invent reviews, fees, demand, success rates, exam predictions or ranking promises. Use one natural example in {city} if appropriate; Mohali Phase 7 Sector 61 is the primary service location, not a claim of branches elsewhere. Mention Bharti Syal or IELTS Expert Bharti Syal naturally where relevant; do not force Mangat or romantic story names into unrelated lessons. Focus on practical examples, why they work, an original exercise and answer key, common mistakes, a mini quiz or useful reusable template and a short practice challenge. Do not copy or invent official IELTS questions. Use evergreen guidance, avoid unverified changing rules and refer to official IELTS resources for test facts. Write specific meaningful section headings, no repetitive padding. Existing published titles to avoid duplicating: '+str(recent_titles)
               if story:
-                  notice='Ek kalpanik prem-patra, Mangat ke janamdin ke liye' if birthday else 'Bharti aur Mangat ki ek kalpanik prem kahani'
-                  story_settings=['coffee outing in a quiet cafe','a road trip with a scenic pause','a respectful gurdwara visit','shopping for a small thoughtful gift','a respectful church visit','a lakeside walk','a rainy afternoon near an English classroom','a bookstore visit and shared tea','a winter evening stroll','a picnic with a handwritten note','a visit to a local art exhibition','an imagined reunion at a cafe']
+                  notice='Mangat ke janamdin ke liye ek prem-patra · Fiction' if birthday else 'Chandigarh aur aas-paas ke qisse · Fiction'
+                  story_settings=['coffee outing in a quiet cafe','a road trip with a scenic pause','a respectful gurdwara visit','shopping for a small thoughtful gift','a respectful church visit','a lakeside walk','a rainy afternoon near an English classroom','a bookstore visit and shared tea','an evening stroll','a picnic with a handwritten note','a visit to a local art exhibition','an imagined reunion at a cafe']
                   scene=story_settings[((seq//11)-1)%len(story_settings)]
+                  if not birthday:
+                      places=['Sector 17 Plaza, Chandigarh','Sukhna Lake, Chandigarh','Gurdwara Amb Sahib, Mohali','Sector 22, Chandigarh','Sector 19, Chandigarh','Sukhna Lake, Chandigarh','Sector 17, Chandigarh','Sector 17, Chandigarh','Rose Garden, Chandigarh','Pinjore Gardens, Panchkula','Government Museum and Art Gallery, Chandigarh','Sector 17, Chandigarh']
+                      scene+=f' near {places[(seq//11-1)%len(places)]}. Set the scene in {target:%B %Y} with season-appropriate details. Weave the actual place into an evocative nostalgic Hinglish title mentioning both characters. Do not invent dated events, fairs, or movie listings. Keep genre notices out of the prose and title as the template supplies them'
                   prompt='Write a clearly fictional romantic story in natural Roman Hinglish about two fictional adults FEMALE and MALE; use these exact placeholder names. Choose an original title and a concise summary that describes the fictional scene. Include affectionate but respectful dialogue, small caring gestures, humour, sensory details and one fresh original shayari, a tender beginning, emotionally meaningful development and a hopeful restrained ending. Use a fresh motif rather than repeating previously published plots. Any regret, longing, separation or affection belongs only to these fictional characters; never present it as the real feelings, diary, confession or statement of either actual person, and never allege threats or wrongdoing by any relative. Respect consent, privacy and personal autonomy. '+('Primarily celebratory imagined birthday letter, one hour before midnight, with English-class motif; wish him happy birthday without making any real-world claim.' if birthday else 'Write in third person with imagined setting: '+scene+'. Vary who pays for an outing, alternating between the characters where relevant.')+' Existing titles to avoid repeating: '+str([x for x in recent_titles if 'Mangat' in x])
               prompt+=' Return JSON only { "title":"...", "summary":"...", "parts":[{"heading":"...", "paragraphs":["..."], "tip":"short 12 word takeaway"}] }. Write 8 sections each with 200 words of prose across 3 paragraphs, 1600 words total. Plain text, no markup. Unique theme number '+str(seq)
               if seq==2 and not birthday:
@@ -194,6 +197,7 @@ jobs:
                           wait=15*(trial+1)
                           print(f'Gemini network error; retrying in {wait}s (attempt {trial+1}/3)')
                           time.sleep(wait)
+                  if story: raw=re.sub(r'(?i)\b(?:kalpanik|काल्पनिक)\s*','',raw)
                   return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
               esc=html.escape
               for attempt in range(2):
@@ -244,7 +248,7 @@ jobs:
                   h=esc(p['heading'])
                   toc+=f'<a href="#part{i}"><small>{i+1}</small>{h}</a>'
                   body+=f'<h2 id="part{i}">{h}</h2>'+''.join('<p>'+esc(q)+'</p>' for q in p['paragraphs'])
-                  if birthday: body=body.replace(f'<h2 id="part{i}">{h}</h2>',f'<h2 id="part{i}">{h}</h2><p><em>Kalpanik prem-patra — imagined voice.</em></p>',1)
+                  if birthday: body=body.replace(f'<h2 id="part{i}">{h}</h2>',f'<h2 id="part{i}">{h}</h2><p><em>Prem-patra · Fiction</em></p>',1)
                   if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
               if not story:
                   body+='<p>For official test guidance, visit <a href="https://ielts.org/take-a-test/preparation-resources">IELTS preparation resources</a>. Explore our <a href="ielts-coaching-mohali-demo-class.html">IELTS coaching demo-class guide in Mohali</a> or <a href="blog.html">more English practice lessons</a>.</p>'
@@ -292,14 +296,14 @@ jobs:
           imgs=set(re.findall('<img [^>]*src="([^"]+)"',body))
           check(len(imgs)>=2 and all(x.startswith(('data:image/webp;base64,','data:image/svg+xml;base64,')) or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
           if birthday:
-              check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Ek kalpanik prem-patra, Mangat ke janamdin ke liye' in page,'Birthday only')
+              check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Mangat ke janamdin ke liye ek prem-patra · Fiction' in page,'Birthday only')
           elif seq>264:
               check(stamp==day and 'Archive' not in label,'Use actual publication date')
               check('Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Birthday already reserved')
-              check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
+              check(story==('Chandigarh aur aas-paas ke qisse · Fiction' in page),'Story cycle')
           else:
               check(seq<=264 and 'Archive' in label and 'Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Archive only')
-              check(story==('Bharti aur Mangat ki ek kalpanik prem kahani' in page),'Story cycle')
+              check(story==('Chandigarh aur aas-paas ke qisse · Fiction' in page),'Story cycle')
               start=dt.date(2024,5,10)
               week=(parsed-start).days//7
               dates=[when(m) for m in cards if 'Archive ·' in m[0]]
