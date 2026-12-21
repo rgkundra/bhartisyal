@@ -22,6 +22,10 @@ on:
         type: boolean
         description: Publish missing 18 December 11 IST archive slot
         default: false
+      recover_21:
+        type: boolean
+        description: Recover next missing 21 December 2026 slot (16 or 19 IST) with Publish checked
+        default: false
       early_13:
         type: boolean
         description: Publish the 19 December 1 PM slot early (one time)
@@ -46,6 +50,7 @@ jobs:
           JOURNAL_SCHEDULE: ${{ github.event.schedule }}
           JOURNAL_EXTRA_09: ${{ inputs.extra_09 }}
           JOURNAL_BACKFILL_11: ${{ inputs.backfill_11 }}
+          RECOVER_TODAY: ${{ inputs.recover_21 && inputs.publish }}
           JOURNAL_EARLY_13: ${{ inputs.early_13 }}
         run: |
           python3 - <<'PY'
@@ -59,7 +64,13 @@ jobs:
           extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
           backfill11=os.environ.get('JOURNAL_BACKFILL_11','').lower()=='true'
           early13=os.environ.get('JOURNAL_EARLY_13','').lower()=='true'
-          if early13:
+          if os.getenv('RECOVER_TODAY','').lower()=='true':
+              if day!='2026-12-21' or schedule or extra09 or backfill11 or early13: quit()
+              listing=Path('blog.html').read_text()
+              hour=next((h for h in (16,19) if h<=now.hour and f'{day}-{h} IST' not in listing and f'<!-- slot {day}-{h} -->' not in listing),0)
+              if not hour: quit()
+              slot_date=now.date()
+          elif early13:
               if day!='2026-12-19' or now.hour<10 or now.hour>=13 or extra09 or backfill11: quit()
               hour=13
               slot_date=now.date()
