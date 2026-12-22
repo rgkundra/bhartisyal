@@ -22,6 +22,10 @@ on:
         type: boolean
         description: Publish missing 18 December 11 IST archive slot
         default: false
+      today_22:
+        type: boolean
+        description: Publish all missing 22 December 2026 IST slots early with Publish checked
+        default: false
       early_13:
         type: boolean
         description: Publish the 19 December 1 PM slot early (one time)
@@ -46,9 +50,10 @@ jobs:
           JOURNAL_SCHEDULE: ${{ github.event.schedule }}
           JOURNAL_EXTRA_09: ${{ inputs.extra_09 }}
           JOURNAL_BACKFILL_11: ${{ inputs.backfill_11 }}
+          TODAY_22: ${{ inputs.today_22 && inputs.publish }}
           JOURNAL_EARLY_13: ${{ inputs.early_13 }}
         run: |
-          python3 - <<'PY'
+          cat > "$RUNNER_TEMP/prepare.py" <<'PY'
           import os,re,json,html,datetime as dt,xml.etree.ElementTree as ET
           from pathlib import Path
           from zoneinfo import ZoneInfo
@@ -59,7 +64,14 @@ jobs:
           extra09=os.environ.get('JOURNAL_EXTRA_09','').lower()=='true'
           backfill11=os.environ.get('JOURNAL_BACKFILL_11','').lower()=='true'
           early13=os.environ.get('JOURNAL_EARLY_13','').lower()=='true'
-          if early13:
+          if os.getenv('TODAY_22','').lower()=='true':
+              if day!='2026-12-22' or schedule or extra09 or backfill11 or early13: quit()
+              hour=int(os.environ['TODAY_HOUR'])
+              if hour not in (10,13,16,19,21) or (Path('.github/queue')/f'{day}-{hour}').exists(): quit()
+              listing=Path('blog.html').read_text()
+              if f'{day}-{hour} IST' in listing: quit()
+              slot_date=now.date()
+          elif early13:
               if day!='2026-12-19' or now.hour<10 or now.hour>=13 or extra09 or backfill11: quit()
               hour=13
               slot_date=now.date()
@@ -166,6 +178,8 @@ jobs:
               keyword_pool=['IELTS coaching in Mohali','IELTS coaching Phase 7 Sector 61','IELTS Expert Bharti Syal','Spoken English classes in Mohali','spoken English classes with Bharti Syal','IELTS speaking practice','IELTS writing practice','IELTS reading practice','IELTS listening practice']
               recent_titles=[html.unescape(x) for x in re.findall(r'<h2><a href="[^"]+">([^<]+)</a>',b)]
               prompt=f'Write an original people-first English lesson for adults about {topic}, specifically {learner_question}. Choose a narrower fresh learner question if the topic overlaps an existing title below. Answer it immediately in the opening. Write a unique accurate title containing the main learner query and a short standalone summary (roughly 130–160 characters). Use a natural primary phrase in the title and opening, supporting terms only when relevant. Approved service and brand phrases, not mandatory: {keyword_pool}. Never keyword-stuff, claim to be the best, invent reviews, fees, demand, success rates, exam predictions or ranking promises. Use one natural example in {city} if appropriate; Mohali Phase 7 Sector 61 is the primary service location, not a claim of branches elsewhere. Mention Bharti Syal or IELTS Expert Bharti Syal naturally where relevant; do not force Mangat or romantic story names into unrelated lessons. Focus on practical examples, why they work, an original exercise and answer key, common mistakes, a mini quiz or useful reusable template and a short practice challenge. Do not copy or invent official IELTS questions. Use evergreen guidance, avoid unverified changing rules and refer to official IELTS resources for test facts. Write specific meaningful section headings, no repetitive padding. Existing published titles to avoid duplicating: '+str(recent_titles)
+              if day=='2026-12-22' and not story:
+                  prompt+=' Focus on this assignment: '+{31:'follow-up email after a quotation gets no reply, with two ready-to-send templates',32:'make vs do collocations in everyday spoken English with a mini quiz',34:'how to show an opinion in an IELTS discuss both views essay with a sample paragraph',35:'word limits and hyphens in IELTS Reading sentence completion with an original short passage and key'}.get(seq,learner_question)
               if story:
                   notice='Mangat ke janamdin ke liye ek prem-patra · Fiction' if birthday else 'Chandigarh aur aas-paas ke qisse · Fiction'
                   story_settings=['coffee outing in a quiet cafe','a road trip with a scenic pause','a respectful gurdwara visit','shopping for a small thoughtful gift','a respectful church visit','a lakeside walk','a rainy afternoon near an English classroom','a bookstore visit and shared tea','an evening stroll','a picnic with a handwritten note','a visit to a local art exhibition','an imagined reunion at a cafe']
@@ -242,7 +256,7 @@ jobs:
                   for k,line in enumerate(lines): art+=f'<text x="408" y="{184+k*46}" font-size="26" textLength="{min(435,len(line)*14)}" lengthAdjust="spacingAndGlyphs">{esc(line)}</text>'
                   alt=('Illustrative portrait composition for fictional scene: ' if story else 'Bharti Syal portrait beside a lesson board: ')+p['heading']+' — '+p['tip']
                   caption='<figcaption>Illustrative photo composition for a fictional story; not a photograph of the imagined event.</figcaption>' if story else ''
-                  return '<figure style="margin:24px 0"><img style="width:100%;height:auto" loading="lazy" decoding="async" alt="'+esc(alt)+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'">'+caption+'</figure>'
+                  return '<figure style="margin:24px 0"><img title="Bharti Syal &amp; Mangat" style="width:100%;height:auto" loading="lazy" decoding="async" alt="'+esc(alt)+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'">'+caption+'</figure>'
               toc=body=''
               for i,p in enumerate(parts):
                   h=esc(p['heading'])
@@ -334,8 +348,13 @@ jobs:
           tree.write('sitemap.xml',encoding='utf-8',xml_declaration=True)
           src.rename(name)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: print(f'name={name}',file=f)
-          print(title,words,stamp,root+name)
+          print(title,words,stamp,root+name,flush=True)
           PY
+          hours='0'
+          if [ "$TODAY_22" = true ]; then hours='10 13 16 19 21'; fi
+          for h in $hours; do
+            TODAY_HOUR="$h" python3 "$RUNNER_TEMP/prepare.py"
+          done
       - if: steps.prepare.outputs.name != '' && (github.event_name == 'schedule' || inputs.publish || inputs.early_13)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -344,6 +363,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- blog.html sitemap.xml "$NAME"
+          git ls-files --others --exclude-standard -z -- '*.html' | xargs -0 -r git add --
           git add -u -- .github/queue/ || true
           git commit -m "Publish $NAME"
           git push origin HEAD:main
