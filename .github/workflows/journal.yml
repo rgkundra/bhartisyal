@@ -7,7 +7,6 @@ on:
     - cron: '30,42,54 10 * * *' # 4 PM IST
     - cron: '30,42,54 13 * * *' # 7 PM IST
     - cron: '30,42,54 15 * * *' # 9 PM IST
-    - cron: '30,42 17 26 12 *' # Birthday special only
   workflow_dispatch:
     inputs:
       publish:
@@ -101,10 +100,10 @@ jobs:
           # On the transition day, the already published 7 AM article is the first of five.
           if slot=='2026-12-19-10' and '<!-- slot 2026-12-19-07 -->' in b:
               print('Transition: first slot already fulfilled at 07 IST'); quit()
-          # A delayed regular run may not publish on the special birthday day.
-          if (day=='2026-12-26' or birthday) and not (birthday and day==slot_day and hour==23): quit()
+          # Keep the reserved date free of regular posts. No fictional letters.
+          if day=='2026-12-26' or birthday: quit()
           seq=max([0]+list(map(int,re.findall('Archive project sequence ([0-9]+)',b))))+1
-          story=birthday or seq%11==0
+          story=False  # Only factual educational articles are permitted.
           if seq>264 and not birthday:
               if hour not in (10,16,21) or f'<!-- archive completed {day} -->' in b:
                   print('Regular schedule: 10:00, 16:00, 21:00 IST from the next day')
@@ -141,7 +140,7 @@ jobs:
               tag=('Archive · ' if seq<=264 and not birthday else '')+target.strftime('%-d %B %Y')
               topic_pool=[
                   ('IELTS Speaking Part 1','how to give natural answers without memorising scripts'),
-                  ('IELTS Speaking Part 2','how to tell a coherent story using cue card notes'),
+                  ('IELTS Speaking Part 2','how to organise a factual answer using cue card notes'),
                   ('IELTS Speaking Part 3','how to compare opinions with reasons and examples'),
                   ('IELTS Academic Writing Task 1','how to compare figures accurately without listing every value'),
                   ('IELTS Writing Task 2','how to write a focused thesis and develop one clear argument'),
@@ -165,15 +164,7 @@ jobs:
               notice=''
               keyword_pool=['IELTS coaching in Mohali','IELTS coaching Phase 7 Sector 61','IELTS Expert Bharti Syal','Spoken English classes in Mohali','spoken English classes with Bharti Syal','IELTS speaking practice','IELTS writing practice','IELTS reading practice','IELTS listening practice']
               recent_titles=[html.unescape(x) for x in re.findall(r'<h2><a href="[^"]+">([^<]+)</a>',b)]
-              prompt=f'Write an original people-first English lesson for adults about {topic}, specifically {learner_question}. Choose a narrower fresh learner question if the topic overlaps an existing title below. Answer it immediately in the opening. Write a unique accurate title containing the main learner query and a short standalone summary (roughly 130–160 characters). Use a natural primary phrase in the title and opening, supporting terms only when relevant. Approved service and brand phrases, not mandatory: {keyword_pool}. Never keyword-stuff, claim to be the best, invent reviews, fees, demand, success rates, exam predictions or ranking promises. Use one natural example in {city} if appropriate; Mohali Phase 7 Sector 61 is the primary service location, not a claim of branches elsewhere. Mention Bharti Syal or IELTS Expert Bharti Syal naturally where relevant; do not force Mangat or romantic story names into unrelated lessons. Focus on practical examples, why they work, an original exercise and answer key, common mistakes, a mini quiz or useful reusable template and a short practice challenge. Do not copy or invent official IELTS questions. Use evergreen guidance, avoid unverified changing rules and refer to official IELTS resources for test facts. Write specific meaningful section headings, no repetitive padding. Existing published titles to avoid duplicating: '+str(recent_titles)
-              if story:
-                  notice='Mangat ke janamdin ke liye ek prem-patra · Fiction' if birthday else 'Chandigarh aur aas-paas ke qisse · Fiction'
-                  story_settings=['coffee outing in a quiet cafe','a road trip with a scenic pause','a respectful gurdwara visit','shopping for a small thoughtful gift','a respectful church visit','a lakeside walk','a rainy afternoon near an English classroom','a bookstore visit and shared tea','an evening stroll','a picnic with a handwritten note','a visit to a local art exhibition','an imagined reunion at a cafe']
-                  scene=story_settings[((seq//11)-1)%len(story_settings)]
-                  if not birthday:
-                      places=['Sector 17 Plaza, Chandigarh','Sukhna Lake, Chandigarh','Gurdwara Amb Sahib, Mohali','Sector 22, Chandigarh','Sector 19, Chandigarh','Sukhna Lake, Chandigarh','Sector 17, Chandigarh','Sector 17, Chandigarh','Rose Garden, Chandigarh','Pinjore Gardens, Panchkula','Government Museum and Art Gallery, Chandigarh','Sector 17, Chandigarh']
-                      scene+=f' near {places[(seq//11-1)%len(places)]}. Set the scene in {target:%B %Y} with season-appropriate details. Weave the actual place into an evocative nostalgic Hinglish title mentioning both characters. Do not invent dated events, fairs, or movie listings. Keep genre notices out of the prose and title as the template supplies them'
-                  prompt='Write a clearly fictional romantic story in natural Roman Hinglish about two fictional adults FEMALE and MALE; use these exact placeholder names. Choose an original title and a concise summary that describes the fictional scene. Include affectionate but respectful dialogue, small caring gestures, humour, sensory details and one fresh original shayari, a tender beginning, emotionally meaningful development and a hopeful restrained ending. Use a fresh motif rather than repeating previously published plots. Any regret, longing, separation or affection belongs only to these fictional characters; never present it as the real feelings, diary, confession or statement of either actual person, and never allege threats or wrongdoing by any relative. Respect consent, privacy and personal autonomy. '+('Primarily celebratory imagined birthday letter, one hour before midnight, with English-class motif; wish him happy birthday without making any real-world claim.' if birthday else 'Write in third person with imagined setting: '+scene+'. Vary who pays for an outing, alternating between the characters where relevant.')+' Existing titles to avoid repeating: '+str([x for x in recent_titles if 'Mangat' in x])
+              prompt=f'Write an original people-first English lesson for adults about {topic}, specifically {learner_question}. Choose a narrower fresh learner question if the topic overlaps an existing title below. Answer it immediately in the opening. Write a unique accurate title containing the main learner query and a short standalone summary (roughly 130–160 characters). Use a natural primary phrase in the title and opening, supporting terms only when relevant. Approved service and brand phrases, not mandatory: {keyword_pool}. Never keyword-stuff, claim to be the best, invent reviews, fees, demand, success rates, exam predictions or ranking promises. Only use verifiable information. No fiction, invented situations, dialogue, personal anecdotes, fabricated results, imaginary learners, romantic stories or personal letters. Use language analysis and factual exercises. Mention {city} only when relevant; Mohali Phase 7 Sector 61 is the primary service location, not a claim of branches elsewhere. Mention Bharti Syal or IELTS Expert Bharti Syal naturally where relevant; never mention Mangat. Focus on practical examples, why they work, an original exercise and answer key, common mistakes, a mini quiz or useful reusable template and a short practice challenge. Do not copy or invent official IELTS questions. Use evergreen guidance, avoid unverified changing rules and refer to official IELTS resources for test facts. Write specific meaningful section headings, no repetitive padding. Existing published titles to avoid duplicating: '+str(recent_titles)
               prompt+=' Return JSON only { "title":"...", "summary":"...", "parts":[{"heading":"...", "paragraphs":["..."], "tip":"short 12 word takeaway"}] }. Write 8 sections each with 200 words of prose across 3 paragraphs, 1600 words total. Plain text, no markup. Unique theme number '+str(seq)
               if seq==2 and not birthday:
                   prompt+=' Override topic and section count: IELTS Speaking Part 1: 50 Common Questions and Sample Answers. Exactly 10 sections each with five numbered question and answer pairs, each pair in one paragraph, 31 words per pair. Original practice material only.'
@@ -197,8 +188,7 @@ jobs:
                           wait=15*(trial+1)
                           print(f'Gemini network error; retrying in {wait}s (attempt {trial+1}/3)')
                           time.sleep(wait)
-                  if story: raw=re.sub(r'(?i)\b(?:kalpanik|काल्पनिक)\s*','',raw)
-                  return json.loads(raw.replace('FEMALE','Bharti').replace('MALE','Mangat') if story else raw)
+                  return json.loads(raw)
               esc=html.escape
               for attempt in range(2):
                   try: obj={"title":"IELTS Speaking Part 1: 50 Common Questions and Sample Answers","summary":"Practise 50 original speaking questions across ten everyday topics, with sample answers and a voice recording challenge.","parts":[{"heading":"Home and neighbourhood","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["Try answering each question before reading the sample. Cover the answer, speak into your phone and play the recording once. These are original practice questions, not a list of predicted exam topics. The examples follow an imaginary design student in Mohali. Change the details to fit your own life.","For your first round, choose five questions from different sections. Give a direct answer and add one detail that explains it. If you say you enjoy walking, mention where you go or who joins you. Avoid memorising whole paragraphs. A short answer that reflects your experience is easier to adapt when the next question takes you by surprise.","1. Where do you live? I live in Phase 7, Mohali, near a little market. I like being able to buy vegetables on my way home without making a separate trip.","2. Which room do you use most? Probably the kitchen. We have a small table by the window, and I often sit there with my laptop after breakfast.","3. Is your neighbourhood noisy? Around lunchtime it can be quite loud because a school nearby closes for the day. By three, the street is usually quiet again.","4. What would you change about your home? I’d put up some shelves. My books are currently stacked beside my bed, so finding a particular one takes ages.","5. Would you like to move? Eventually, yes. I’d love a flat with a balcony where I could grow herbs, but I’d miss the neighbours we have now."]},{"heading":"Work and study","tip":"Answer directly. Add a reason and one detail from your own routine.","paragraphs":["6. Do you work or study? I’m studying graphic design. At the moment we’re learning how to arrange text on a page, which is harder than it looks.","7. When do you concentrate best? Usually before lunch. If I have a difficult assignment, I tackle it first and leave things like answering messages until the afternoon.","8. Do you enjoy working in groups? It depends on the task. I love exchanging ideas with classmates, although I prefer to write the first draft on my own.","9. What do you keep on your desk? A sketchbook, a lamp and an old mug full of pencils. I keep my phone in a drawer to avoid distractions.","10. Who helps you when you get stuck? My older cousin is a designer. She usually asks me to explain the problem aloud, and sometimes that alone gives me an idea."]},{"heading":"Mornings and routines","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["11. Are you an early riser? Only on weekdays. I get up at six to catch the bus, but on Sundays I rarely set an alarm.","12. What do you do first every morning? I open the curtains and water my plants. It takes about five minutes and gives me a chance to wake up properly.","13. Has your morning routine changed? Yes, I used to skip breakfast. Now I prepare oats the night before, so I can eat even when I’m running late.","14. Do you plan your day? I write down three things I want to finish. A longer list makes me anxious, especially when I have classes all day.","15. What makes a morning enjoyable? Having time for tea with my dad. We read different sections of the newspaper and tell each other what caught our attention."]},{"heading":"Food and cooking","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["16. What food reminds you of home? Fresh parathas with homemade butter. My grandmother used to make them on winter mornings, and the smell still reminds me of her kitchen.","17. Can you cook? I can manage a few simple meals. Last weekend I made vegetable pulao for four people and there was hardly any left.","18. Do you like trying unfamiliar dishes? Yes, especially when I’m out with friends. We usually order one new dish to share so everyone gets a taste.","19. How often do you eat out? About twice a month. There’s a small café near my college where we meet after handing in a big assignment.","20. Is there a food you disliked as a child? I couldn’t stand spinach. Then my aunt taught me to cook it with garlic, and now I actually enjoy it."]},{"heading":"Getting around","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["21. How do you usually travel? I take the bus to Chandigarh most mornings. The journey gives me half an hour to listen to music before class.","22. Do you enjoy walking? Very much. I often take the longer route home because it goes through a park with a lovely row of flowering trees.","23. Are you good at giving directions? I’m better with landmarks than street names. I’ll tell someone to turn left after the pharmacy rather than quote a road number.","24. What do you do when a bus is late? I check how much time I have. If I’m likely to miss class, I message a friend for the notes.","25. Did you cycle as a child? Yes, my brother and I rode around our block every evening. Our parents could see us from the balcony."]},{"heading":"Phones and technology","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["26. What do you use your phone for most? Mostly voice messages. My closest friend lives in Ludhiana and our schedules rarely match, so we send each other little updates.","27. Do you prefer typing or handwriting? I type long assignments because editing is easier. For revision, I prefer handwritten notes because I can add arrows and tiny sketches.","28. What app have you found useful lately? A scanning app has saved me several trips to the print shop. I use it to submit sketches directly from home.","29. Do notifications distract you? Absolutely. Even a short beep can interrupt my train of thought, so I switch my phone to silent while I study.","30. Would you like to spend less time online? Yes, especially at night. I sometimes watch short videos for an hour when I only meant to check one message."]},{"heading":"Hobbies and free time","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["31. How do you spend a free afternoon? I like sketching people in cafés. It’s good practice because I have to capture a pose before someone moves.","32. Have you taken up a new hobby recently? I’ve started growing mint in old containers. My first plant died, but the second one has already produced several new leaves.","33. Do you prefer indoor or outdoor activities? In winter I’d rather be outdoors. During the summer I usually stay inside until the sun goes down.","34. Who introduced you to your favourite hobby? My art teacher gave me a pocket sketchbook when I was twelve. I’ve carried one almost everywhere since then.","35. Would you like to teach someone your hobby? I’d love to teach my niece. She already draws animals, and I think she’d enjoy learning to draw faces."]},{"heading":"Friends and family","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["36. How do you usually meet your friends? We often meet for a walk after dinner. It costs nothing and we can talk without having to shout over music.","37. Do you have a large family? My immediate family is quite small, but I have lots of cousins. Family weddings are usually the only time we’re all together.","38. What do you enjoy doing with your family? We play cards on Sunday evenings. My mother wins most games, although she insists it’s just luck.","39. Is it easy for you to make friends? I’m a little quiet at first. Once I discover a shared interest, though, I can talk for hours.","40. How do you remember birthdays? I put reminders in my calendar a week early. That gives me enough time to make a card or arrange a small surprise."]},{"heading":"Weather and seasons","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["41. What kind of weather do you like? I love cool, sunny afternoons when I can sit outside with a book without needing a jacket.","42. Does rain affect your plans? Sometimes. If the streets are flooded, I postpone errands and use the extra time to catch up on household chores.","43. What do you usually wear in winter? I wear layers because the afternoons can get surprisingly warm. A light sweater under a jacket usually works well.","44. Which season did you enjoy most as a child? Summer was my favourite because of the long holidays. We spent weeks at my grandparents’ house eating mangoes.","45. Do you check the weather forecast? Only when I’m planning something outdoors. Before a picnic, I usually check for rain and decide whether we need a backup plan."]},{"heading":"Learning English","tip":"Record your answer twice. Change one vague phrase into a specific example.","paragraphs":["46. When do you speak English outside class? I practise with my cousin on the phone. We spend the first ten minutes talking about our day in English.","47. Which English words are difficult to remember? Words that sound similar often confuse me. I write each one in a sentence connected to something I did that week.","48. Do you enjoy listening to English podcasts? Yes, particularly short interviews with artists. I like hearing how they explain a complicated idea in everyday language.","49. How do you feel about making mistakes? I still feel embarrassed sometimes, but I try to finish my thought before correcting myself. That helps the conversation keep moving.","50. What would you like to improve next? I want to explain ideas more clearly in meetings. I’m practising by describing one design decision aloud at the end of each day.","For a final challenge, ask a partner to choose three numbers at random. Answer without looking at the screen. Ask your partner to repeat one detail from each response. If they struggle, try again with a clearer example. Save the two recordings and compare them next week."]}]} if seq==2 and not birthday else generate(prompt)
@@ -214,8 +204,7 @@ jobs:
               print('Initial word count',count)
               for extra in range(2):
                   if length()>=1500: break
-                  brief='Write a fresh standalone '+('reflective interlude in the same fictional story, no ending' if story else 'worked practice exercise with a detailed answer key')+' for '+obj['title']+'. Use '+str(1750-length())+' words in short 55 word paragraphs. JSON only {"parts":[{"heading":"...","paragraphs":["..."],"tip":"short reminder"}]}. Avoid these headings: '+str([p['heading'] for p in parts])
-                  if story: brief=brief.replace('Bharti','FEMALE').replace('Mangat','MALE')
+                  brief='Write a factual practice exercise with answers. No fiction, anecdotes, imaginary events or dialogue. Topic: '+obj['title']+'. Use '+str(1750-length())+' words in short 55 word paragraphs. JSON only {"parts":[{"heading":"...","paragraphs":["..."],"tip":"short reminder"}]}. Avoid these headings: '+str([p['heading'] for p in parts])
                   parts[-1:-1]=generate(brief+' Do not use any question marks. Write only declarative sentences.')['parts']
               while length()>1760:
                   options=[(len(q.split()),i,j) for i,p in enumerate(parts) for j,q in enumerate(p['paragraphs']) if len(p['paragraphs'])>1 and j>0 and i<len(parts)-1 and (seq!=2 or '?' not in q) and length()-len(q.split())>=1500]
@@ -227,36 +216,33 @@ jobs:
               check(1500<=count<=1760 and len(parts)>=4,'Length check failed')
               if seq==2 and not birthday:
                   check(sum(q.count('?') for p in parts for q in p['paragraphs'])==50,'Need exactly 50 questions')
-              headline='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' if birthday else obj['title'].strip()
+              headline=obj['title'].strip()
               slug=re.sub('[^a-z0-9]+','-',headline.lower())[:86].strip('-')+'.html'
               check(len(slug)>10 and slug not in b,'Duplicate')
-              desc=(notice+' · ' if story else '')+obj['summary']
+              desc=obj['summary']
               portrait=re.search('src="(data:image/webp;base64,[^"]+)" alt="Bharti Syal"',Path('index.html').read_text())[1]
               def visual(i,p):
                   lines=textwrap.wrap(p['tip'],28)[:5]
                   color=['#883854','#245a56'][i]
                   pic=portrait
-                  if story:
-                      pic='data:image/jpeg;base64,'+base64.b64encode(Path(f'assets/images/yaadein-0{2+i}.jpg').read_bytes()).decode()
                   art=f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490"><rect width="900" height="490" fill="#fff1e5"/><image href="{pic}" width="360" height="490" preserveAspectRatio="xMidYMid slice"/><rect x="388" y="48" width="484" height="394" rx="24" fill="white"/><g fill="{color}" font-family="sans-serif"><text x="408" y="115" font-size="23">IELTS JOURNAL · 0{i+1}</text>'
                   for k,line in enumerate(lines): art+=f'<text x="408" y="{184+k*46}" font-size="26" textLength="{min(435,len(line)*14)}" lengthAdjust="spacingAndGlyphs">{esc(line)}</text>'
-                  alt=('Illustrative portrait composition for fictional scene: ' if story else 'Bharti Syal portrait beside a lesson board: ')+p['heading']+' — '+p['tip']
-                  caption='<figcaption>Illustrative photo composition for a fictional story; not a photograph of the imagined event.</figcaption>' if story else ''
+                  alt='Bharti Syal portrait beside a lesson board: '+p['heading']+' — '+p['tip']
+                  caption=''
                   return '<figure style="margin:24px 0"><img style="width:100%;height:auto" loading="lazy" decoding="async" alt="'+esc(alt)+'" src="data:image/svg+xml;base64,'+base64.b64encode((art+'</g></svg>').encode()).decode()+'">'+caption+'</figure>'
               toc=body=''
               for i,p in enumerate(parts):
                   h=esc(p['heading'])
                   toc+=f'<a href="#part{i}"><small>{i+1}</small>{h}</a>'
                   body+=f'<h2 id="part{i}">{h}</h2>'+''.join('<p>'+esc(q)+'</p>' for q in p['paragraphs'])
-                  if birthday: body=body.replace(f'<h2 id="part{i}">{h}</h2>',f'<h2 id="part{i}">{h}</h2><p><em>Prem-patra · Fiction</em></p>',1)
                   if i in [1,len(parts)-2]: body+=visual(int(i!=1),p)
               if not story:
                   body+='<p>For official test guidance, visit <a href="https://ielts.org/take-a-test/preparation-resources">IELTS preparation resources</a>. Explore our <a href="ielts-coaching-mohali-demo-class.html">IELTS coaching demo-class guide in Mohali</a> or <a href="blog.html">more English practice lessons</a>.</p>'
               template=Path('ielts-coaching-mohali-demo-class.html').read_text()
-              meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count,'inLanguage':'hi-Latn' if story else 'en-IN','publisher':{'@type':'Organization','name':'IELTS Journal'}}
+              meta={'@context':'https://schema.org','@type':'BlogPosting','headline':headline,'description':desc,'datePublished':day,'dateModified':day,'mainEntityOfPage':root+slug,'wordCount':count,'inLanguage':'en-IN','publisher':{'@type':'Organization','name':'IELTS Journal'}}
               author_meta='<meta name="author" content="IELTS Journal">'
               head=f'<title>{esc(headline)} | IELTS Journal</title><meta name="description" content="{esc(desc)}">{author_meta}<link rel="canonical" href="{root}{slug}"><meta property="og:type" content="article"><meta property="og:title" content="{esc(headline)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{root}{slug}"><meta property="og:image" content="{root}og-cover.jpg"><meta property="og:image:alt" content="Bharti Syal IELTS Journal"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(headline)}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{root}og-cover.jpg"><script type="application/ld+json">'+json.dumps(meta,ensure_ascii=False).replace('<','&lt;')+'</script>'
-              article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0].replace('/ Preparation','/ Stories' if story else '/ Preparation')
+              article=template.split('<title>')[0]+head+template.split('</script>',1)[1].split('<header>')[0]
               article+=f'<header><div class="intro"><div class="tag">{notice or "English practice"}</div><h1>{esc(headline)}</h1><p>{esc(desc)}</p><time datetime="{target}">{tag}</time></div>'+template[template.index('<svg class="art"'):template.index('<div class="toc">')]
               article+='<div class="toc">'+toc+'</div></details></aside><article>'+body+template[template.index('</article>'):]
               folder=Path('.github/queue')/slot
@@ -269,7 +255,7 @@ jobs:
           name=src.name
           check(re.fullmatch('[a-z0-9-]+[.]html',name) and not Path(name).exists() and name not in b and root+name not in entries,'Invalid or duplicate slug')
           page=src.read_text()
-          page=re.sub(r'<img\b(?![^>]*\stitle\s*=)', '<img title="Bharti Syal &amp; Mangat"', page, flags=re.I)
+          page=re.sub(r'<img\b(?![^>]*\stitle\s*=)', '<img title="IELTS Journal"', page, flags=re.I)
           src.write_text(page)
           schema_match=re.search('<script type="application/ld[+]json">(.*?)</script>',page,re.S)
           data=json.loads(schema_match[1])
@@ -295,20 +281,16 @@ jobs:
           check(birthday or 1500<=words<=1800,'Article length')
           imgs=set(re.findall('<img [^>]*src="([^"]+)"',body))
           check(len(imgs)>=2 and all(x.startswith(('data:image/webp;base64,','data:image/svg+xml;base64,')) or re.fullmatch('assets/images/[a-zA-Z0-9_.-]+',x) and Path(x).is_file() for x in imgs),'Two local images required')
-          if birthday:
-              check(title=='Tumhare Birthday Se Ek Ghanta Pehle, Mangat' and stamp==day and 'Mangat ke janamdin ke liye ek prem-patra · Fiction' in page,'Birthday only')
-          elif seq>264:
+          check(not re.search(r'(?i)\b(?:fiction(?:al)?|Mangat|kalpanik|prem[- ]patra|love story|imaginary student)\b|काल्पनिक|प्रेम कहानी',html.unescape(title+' '+data['description']+' '+re.sub('<[^>]+>',' ',body))), 'Factual educational lessons only')
+          if seq>264:
               check(stamp==day and 'Archive' not in label,'Use actual publication date')
-              check('Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Birthday already reserved')
-              check(story==('Chandigarh aur aas-paas ke qisse · Fiction' in page),'Story cycle')
           else:
-              check(seq<=264 and 'Archive' in label and 'Tumhare Birthday Se Ek Ghanta Pehle' not in title,'Archive only')
-              check(story==('Chandigarh aur aas-paas ke qisse · Fiction' in page),'Story cycle')
+              check(seq<=264 and 'Archive' in label,'Archive only')
               start=dt.date(2024,5,10)
               week=(parsed-start).days//7
               dates=[when(m) for m in cards if 'Archive ·' in m[0]]
               check(week>=0 and stamp<='2026-12-15' and stamp not in dates and sum((dt.date.fromisoformat(d)-start).days//7==week for d in dates)<2,'Archive week full or invalid')
-          group='Stories' if story else 'Preparation'
+          group='Preparation'
           copy=f'<div class="copy"><div class="meta"><b>{group}</b>{date[0]}</div><h2><a href="{name}">{html.escape(title)}</a></h2><p>{html.escape(data["description"])}</p><span class="go">Read more ↗</span></div></article>'
           def card(g,c): return f'<article class="card" data-group="{g}"><div class="symbol" aria-hidden="true">✎</div>'+c
           new=card(group,copy)
@@ -378,8 +360,6 @@ jobs:
           match=re.search(r'<!-- Archive project sequence [0-9]+ \| '+re.escape(slot)+r' IST \| ([a-z0-9-]+\.html) -->',blog)
           if match:
               print(match.group(1))
-          elif slot=='2026-12-26-23' and f'<!-- slot {slot} -->' in blog:
-              print('tumhare-birthday-se-ek-ghanta-pehle-mangat.html')
           PY
           )"
           if [ -z "$name" ]; then
